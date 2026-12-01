@@ -5,15 +5,9 @@ import { HandlebarsAdapter } from '@nestjs-modules/mailer/adapters/handlebars.ad
 import { join } from 'path';
 import { MailService } from './mail.service';
 
-// Definir la carpeta raíz de las plantillas de forma dinámica
-const templateDir = join(
-  // Si estamos en producción (o modo compilado), usamos 'dist'
-  // Si estamos en desarrollo (ts-node), usamos 'src'
-  process.cwd(),
-  process.env.NODE_ENV === 'production' ? 'dist' : 'src',
-  'mail',
-  'templates',
-);
+// Las plantillas viven en <raíz de compilación>/mail/templates (src/ en desarrollo, dist/ en producción).
+// Se resuelve desde __dirname para no depender de NODE_ENV.
+const templateDir = join(__dirname, '..', '..', '..', 'mail', 'templates');
 
 @Global() // Hace que MailService esté disponible en toda la aplicación sin necesidad de importarlo
 @Module({
