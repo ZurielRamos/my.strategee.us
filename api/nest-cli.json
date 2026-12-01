@@ -4,6 +4,13 @@
   "sourceRoot": "src",
   "compilerOptions": {
     "deleteOutDir": false,
+    "assets": [
+      {
+        "include": "mail/templates/**/*.hbs",
+        "outDir": "dist",
+        "watchAssets": true
+      }
+    ],
     "plugins": [
       {
         "name": "@nestjs/swagger",
