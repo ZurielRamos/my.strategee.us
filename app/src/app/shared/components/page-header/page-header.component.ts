@@ -1,14 +1,13 @@
-import { Component, Input, OnInit, OnDestroy, inject, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, inject, ViewChild, ElementRef, Output, EventEmitter, HostBinding } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import {
-    IonHeader, IonToolbar, IonButtons, IonMenuButton, IonIcon, PopoverController
+    IonButtons, IonMenuButton, IonIcon, PopoverController
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { searchOutline, notificationsOutline, closeOutline, arrowBackOutline } from 'ionicons/icons';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
-import { UserProfileComponent } from "../user-profile/user-profile.component";
 import { NotificationsPopoverComponent } from '../notifications-popover/notifications-popover.component';
 import { NotificationBadgeComponent } from '../notification-badge/notification-badge.component';
 
@@ -19,9 +18,9 @@ import { NotificationBadgeComponent } from '../notification-badge/notification-b
     standalone: true,
     providers: [PopoverController],
     imports: [
-        CommonModule, FormsModule, IonHeader, IonToolbar,
+        CommonModule, FormsModule,
         IonButtons, IonMenuButton, IonIcon,
-        UserProfileComponent, NotificationBadgeComponent
+        NotificationBadgeComponent
     ]
 })
 export class PageHeaderComponent implements OnInit, OnDestroy {
@@ -31,6 +30,10 @@ export class PageHeaderComponent implements OnInit, OnDestroy {
     @Input() useCustomSearch: boolean = false;
     @Input() notificationCount: number = 0;
     @Output() searchChange = new EventEmitter<string>();
+
+    /** Clases del host para que las páginas reserven espacio a los controles flotantes */
+    @HostBinding('class.with-search') get withSearch() { return this.showSearch; }
+    @HostBinding('class.with-back') get withBack() { return !!this.backUrl; }
 
     searchQuery: string = '';
     isMobileSearchActive: boolean = false;

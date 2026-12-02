@@ -1,5 +1,8 @@
 :host {
     display: block;
+    position: relative;
+    z-index: 20;
+    flex: 0 0 auto;
 }
 
 .dashboard-header {
@@ -277,5 +280,50 @@
         @media (min-width: 769px) {
             display: none !important;
         }
+    }
+}
+
+// ------------------------------------------------------------------
+// Barra mínima sin perfil de usuario
+// ------------------------------------------------------------------
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    padding: 8px 16px;
+}
+
+// Escritorio: sin barra; los controles flotan sobre el contenido
+@media (min-width: 992px) {
+    :host {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 0;
+    }
+
+    .dashboard-header {
+        height: 0;
+        padding: 0;
+        background: transparent;
+
+        .header-profile-slot {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            margin: 0;
+        }
+
+        .header-actions {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+        }
+    }
+
+    :host(:not(.with-back)) .header-profile-slot {
+        display: none;
     }
 }

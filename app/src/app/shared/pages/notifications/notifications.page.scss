@@ -1,3 +1,10 @@
 ion-content {
     --background: var(--app-background);
 }
+
+.notifications-title {
+    margin: 24px 16px 8px;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--app-text-primary);
+}

@@ -194,3 +194,42 @@ ion-modal.task-modal {
         --height: min(80vh, 640px);
     }
 }
+
+// ------------------------------------------------------------------
+// Controles flotantes de app-page-header (escritorio):
+// la fila de título reserva espacio a la derecha para no quedar debajo
+// de la campana (y del buscador cuando existe).
+// ------------------------------------------------------------------
+@media (min-width: 992px) {
+    app-page-header ~ ion-content {
+        .page-title-section,
+        app-page-title,
+        .dash-header,
+        .title-section,
+        .title-row,
+        .page-header,
+        .sessions-header,
+        .calendar-toolbar,
+        .help-header {
+            padding-right: 56px;
+        }
+    }
+
+    app-page-header.with-search ~ ion-content {
+        .page-title-section,
+        app-page-title,
+        .title-section,
+        .page-header {
+            padding-right: 290px;
+        }
+    }
+
+    // Con botón "atrás" flotante a la izquierda, se baja un poco el contenido
+    app-page-header.with-back ~ ion-content {
+        .page-container,
+        .admin-container,
+        .detail-content {
+            padding-top: 72px;
+        }
+    }
+}
