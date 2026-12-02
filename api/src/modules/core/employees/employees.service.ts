@@ -277,6 +277,8 @@ export class EmployeesService {
                 birthDate: employee.birthDate,
                 gender: employee.gender,
                 address: employee.address,
+                municipality: employee.municipality,
+                neighborhood: employee.neighborhood,
                 personalPhone: employee.personalPhone,
                 personalEmail: employee.personalEmail,
                 corporateEmail: employee.corporateEmail,
@@ -702,7 +704,9 @@ export class EmployeesService {
 
         // Build changes log: only record fields that actually changed
         const fieldLabels: Record<string, string> = {
-            address: 'Dirección',
+            address: 'Dirección de residencia',
+            municipality: 'Municipio',
+            neighborhood: 'Barrio',
             phone: 'Teléfono Personal',
             personalEmail: 'Email Personal',
         };
@@ -712,6 +716,14 @@ export class EmployeesService {
         if (dto.address !== undefined && dto.address !== employee.address) {
             changes['address'] = { from: employee.address, to: dto.address };
             employee.address = dto.address;
+        }
+        if (dto.municipality !== undefined && dto.municipality !== employee.municipality) {
+            changes['municipality'] = { from: employee.municipality, to: dto.municipality };
+            employee.municipality = dto.municipality;
+        }
+        if (dto.neighborhood !== undefined && dto.neighborhood !== employee.neighborhood) {
+            changes['neighborhood'] = { from: employee.neighborhood, to: dto.neighborhood };
+            employee.neighborhood = dto.neighborhood;
         }
         if (dto.phone !== undefined && dto.phone !== employee.personalPhone) {
             changes['phone'] = { from: employee.personalPhone, to: dto.phone };

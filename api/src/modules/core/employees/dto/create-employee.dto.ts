@@ -11,6 +11,7 @@ import {
     IsDate,
     IsNumber,
     IsUUID,
+    MaxLength,
 } from 'class-validator';
 import { DocumentType } from '../enums/document-type.enum';
 import { Gender } from '../enums/gender.enum';
@@ -82,7 +83,20 @@ export class CreateEmployeeDto {
     })
     @IsString({ message: 'La dirección debe ser un texto' })
     @IsOptional()
+    @MaxLength(255, { message: 'La dirección debe tener máximo 255 caracteres' })
     address?: string;
+
+    @ApiProperty({ example: 'Medellín', description: 'Municipio de residencia', required: false })
+    @IsString({ message: 'El municipio debe ser un texto' })
+    @IsOptional()
+    @MaxLength(100, { message: 'El municipio debe tener máximo 100 caracteres' })
+    municipality?: string;
+
+    @ApiProperty({ example: 'Laureles', description: 'Barrio de residencia', required: false })
+    @IsString({ message: 'El barrio debe ser un texto' })
+    @IsOptional()
+    @MaxLength(100, { message: 'El barrio debe tener máximo 100 caracteres' })
+    neighborhood?: string;
 
     @ApiProperty({
         example: '+57 300 123 4567',

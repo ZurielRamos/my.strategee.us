@@ -10,7 +10,6 @@ import { EmployeesService } from '../../services/employees.service';
 import { BaseModalComponent } from '../../../../shared/components/base-modal/base-modal.component';
 import { FormSelectComponent, SelectOption } from '../../../../shared/components/form-select/form-select.component';
 import { TextInputComponent } from '../../../../shared/components/text-input/text-input.component';
-import { TextareaInputComponent } from '../../../../shared/components/textarea-input/textarea-input.component';
 import { DateInputComponent } from '../../../../shared/components/date-input/date-input.component';
 import { PhoneInputComponent } from '../../../../shared/components/phone-input/phone-input.component';
 import { ToastService } from '../../../../shared/services/toast.service';
@@ -28,7 +27,6 @@ import { environment } from '../../../../../environments/environment';
         BaseModalComponent,
         FormSelectComponent,
         TextInputComponent,
-        TextareaInputComponent,
         DateInputComponent,
         PhoneInputComponent
     ]
@@ -80,7 +78,9 @@ export class EmployeeModalComponent implements OnInit {
             documentNumber: [this.employee?.documentNumber || '', [Validators.required]],
             birthDate: [this.formatDateForInput(this.employee?.birthDate), [Validators.required]],
             gender: [this.employee?.gender || '', [Validators.required]],
-            address: [this.employee?.address || '', [Validators.required]],
+            address: [this.employee?.address || '', [Validators.required, Validators.maxLength(255)]],
+            municipality: [this.employee?.municipality || '', [Validators.maxLength(100)]],
+            neighborhood: [this.employee?.neighborhood || '', [Validators.maxLength(100)]],
             personalPhone: [this.employee?.personalPhone || '', [Validators.required]],
             personalEmail: [this.employee?.personalEmail || '', [Validators.required, Validators.email]],
             corporateEmail: [this.employee?.corporateEmail || '', [Validators.email]],

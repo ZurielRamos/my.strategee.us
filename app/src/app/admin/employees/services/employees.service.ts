@@ -198,7 +198,7 @@ export class EmployeesService {
     /**
      * Actualiza los datos de contacto del empleado autenticado
      */
-    updateMyContactInfo(data: { address?: string; phone?: string; personalEmail?: string }): Observable<Employee> {
+    updateMyContactInfo(data: { address?: string; municipality?: string; neighborhood?: string; phone?: string; personalEmail?: string }): Observable<Employee> {
         return this.http.patch<Employee>(`${this.apiUrl}/my-contact-info`, data);
     }
 

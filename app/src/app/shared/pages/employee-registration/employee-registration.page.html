@@ -53,7 +53,11 @@
                     <app-date-input formControlName="birthDate" label="Fecha de Nacimiento" mode="single" [required]="true"></app-date-input>
                     <app-form-select label="Género" [options]="genderOptions" formControlName="gender" placeholder="Seleccione género" [required]="true"></app-form-select>
                 </div>
-                <app-textarea-input formControlName="address" label="Dirección" placeholder="Ej: Calle 123 #45-67, Medellín" [required]="true" [rows]="2"></app-textarea-input>
+                <app-text-input formControlName="address" label="Dirección de residencia" placeholder="Ej: Calle 123 #45-67, apto 301" [required]="true" [maxlength]="255"></app-text-input>
+                <div class="form-row">
+                    <app-text-input formControlName="municipality" label="Municipio" placeholder="Ej: Medellín" [required]="true" [maxlength]="100"></app-text-input>
+                    <app-text-input formControlName="neighborhood" label="Barrio" placeholder="Ej: Laureles" [required]="true" [maxlength]="100"></app-text-input>
+                </div>
                 <app-phone-input formControlName="personalPhone" label="Teléfono Personal" placeholder="Ej: 3001234567" [required]="true"></app-phone-input>
                 <app-text-input formControlName="personalEmail" label="Email Personal" placeholder="Ej: juan.garcia@email.com" type="email" [required]="true"></app-text-input>
                 <app-text-input formControlName="corporateEmail" label="Email Corporativo" placeholder="Ej: juan.garcia@strategee.us" type="email" [required]="true"></app-text-input>

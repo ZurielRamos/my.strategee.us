@@ -42,8 +42,12 @@ export class SubmitRegistrationDto {
     @ApiProperty({ enum: Gender }) @IsEnum(Gender)
     gender: Gender;
 
-    @ApiProperty() @IsString() @IsNotEmpty() @MaxLength(255)
+    @ApiProperty({ description: 'Dirección de residencia' }) @IsString() @IsNotEmpty() @MaxLength(255)
     address: string;
+    @ApiProperty({ description: 'Municipio de residencia' }) @IsString() @IsNotEmpty() @MaxLength(100)
+    municipality: string;
+    @ApiProperty({ description: 'Barrio de residencia' }) @IsString() @IsNotEmpty() @MaxLength(100)
+    neighborhood: string;
 
     @ApiProperty() @IsString() @IsNotEmpty() @Length(7, 20)
     personalPhone: string;

@@ -75,8 +75,17 @@ export class Employee {
     @Column({ type: 'enum', enum: Gender, nullable: true })
     gender: Gender | null;
 
+    /** Dirección de residencia */
     @Column({ type: 'varchar', length: 255, nullable: true })
     address: string | null;
+
+    /** Municipio de residencia */
+    @Column({ type: 'varchar', length: 100, nullable: true })
+    municipality: string | null;
+
+    /** Barrio de residencia */
+    @Column({ type: 'varchar', length: 100, nullable: true })
+    neighborhood: string | null;
 
     @Column({ type: 'varchar', length: 20 })
     personalPhone: string;

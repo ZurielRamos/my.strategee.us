@@ -16,7 +16,6 @@ import {
 } from 'ionicons/icons';
 import { environment } from 'src/environments/environment';
 import { TextInputComponent } from '../../components/text-input/text-input.component';
-import { TextareaInputComponent } from '../../components/textarea-input/textarea-input.component';
 import { DateInputComponent } from '../../components/date-input/date-input.component';
 import { PhoneInputComponent } from '../../components/phone-input/phone-input.component';
 import { FormSelectComponent, SelectOption } from '../../components/form-select/form-select.component';
@@ -41,7 +40,6 @@ interface NamedOption { id: string; name: string; }
         IonSpinner,
         IonCheckbox,
         TextInputComponent,
-        TextareaInputComponent,
         DateInputComponent,
         PhoneInputComponent,
         FormSelectComponent,
@@ -106,6 +104,8 @@ export class EmployeeRegistrationPage implements OnInit {
                 birthDate: ['', [Validators.required]],
                 gender: ['', [Validators.required]],
                 address: ['', [Validators.required, Validators.maxLength(255)]],
+                municipality: ['', [Validators.required, Validators.maxLength(100)]],
+                neighborhood: ['', [Validators.required, Validators.maxLength(100)]],
                 personalPhone: ['', [Validators.required]],
                 personalEmail: ['', [Validators.required, Validators.email]],
                 corporateEmail: ['', [Validators.required, Validators.email]],

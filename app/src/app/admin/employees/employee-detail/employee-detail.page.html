@@ -48,7 +48,7 @@
                         <h1>{{ fullName }}</h1>
                         <p class="profile-location">
                             <ion-icon name="location-outline"></ion-icon>
-                            {{ employee.address || 'Sin dirección' }}
+                            {{ residenceLabel || 'Sin dirección' }}
                         </p>
                         <div class="profile-status">
                             <ion-badge [color]="employee.isActive ? 'success' : 'medium'">

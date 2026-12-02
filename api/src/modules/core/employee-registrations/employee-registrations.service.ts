@@ -115,6 +115,8 @@ export class EmployeeRegistrationsService {
                 birthDate: dto.birthDate as any,
                 gender: dto.gender,
                 address: dto.address.trim(),
+                municipality: dto.municipality.trim(),
+                neighborhood: dto.neighborhood.trim(),
                 personalPhone: dto.personalPhone.trim(),
                 personalEmail,
                 corporateEmail,

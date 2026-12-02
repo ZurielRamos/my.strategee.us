@@ -1,6 +1,6 @@
 <app-base-modal
     title="Actualizar Datos de Contacto"
-    subtitle="Solo puedes editar dirección, teléfono y email personal"
+    subtitle="Solo puedes editar tu residencia, teléfono y email personal"
     confirmText="Guardar Cambios"
     [confirmDisabled]="form.invalid"
     [loading]="isSubmitting"
@@ -24,11 +24,23 @@
             [required]="true">
         </app-text-input>
 
-        <app-textarea-input
+        <app-text-input
             formControlName="address"
-            label="Dirección"
-            placeholder="Ej: Calle 123 #45-67, Bogotá"
-            [rows]="2">
-        </app-textarea-input>
+            label="Dirección de residencia"
+            placeholder="Ej: Calle 123 #45-67, apto 301"
+            [maxlength]="255">
+        </app-text-input>
+        <app-text-input
+            formControlName="municipality"
+            label="Municipio"
+            placeholder="Ej: Medellín"
+            [maxlength]="100">
+        </app-text-input>
+        <app-text-input
+            formControlName="neighborhood"
+            label="Barrio"
+            placeholder="Ej: Laureles"
+            [maxlength]="100">
+        </app-text-input>
     </form>
 </app-base-modal>

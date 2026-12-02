@@ -7,6 +7,16 @@ export class UpdateContactInfoDto {
     @IsString()
     @Length(0, 255)
     address?: string;
+    @ApiPropertyOptional({ description: 'Municipio de residencia', example: 'Medellín' })
+    @IsOptional()
+    @IsString()
+    @Length(0, 100)
+    municipality?: string;
+    @ApiPropertyOptional({ description: 'Barrio de residencia', example: 'Laureles' })
+    @IsOptional()
+    @IsString()
+    @Length(0, 100)
+    neighborhood?: string;
 
     @ApiPropertyOptional({ description: 'Teléfono personal', example: '3001234567' })
     @IsOptional()

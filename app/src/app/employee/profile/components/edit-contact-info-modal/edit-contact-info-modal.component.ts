@@ -4,7 +4,6 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ModalController } from '@ionic/angular/standalone';
 import { BaseModalComponent } from '../../../../shared/components/base-modal/base-modal.component';
 import { TextInputComponent } from '../../../../shared/components/text-input/text-input.component';
-import { TextareaInputComponent } from '../../../../shared/components/textarea-input/textarea-input.component';
 import { EmployeesService } from '../../../../admin/employees/services/employees.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { AuthService } from '../../../../auth/services/auth.service';
@@ -19,11 +18,12 @@ import { AuthService } from '../../../../auth/services/auth.service';
         ReactiveFormsModule,
         BaseModalComponent,
         TextInputComponent,
-        TextareaInputComponent,
     ],
 })
 export class EditContactInfoModalComponent implements OnInit {
     @Input() currentAddress: string = '';
+    @Input() currentMunicipality: string = '';
+    @Input() currentNeighborhood: string = '';
     @Input() currentPhone: string = '';
     @Input() currentPersonalEmail: string = '';
 
@@ -40,7 +40,9 @@ export class EditContactInfoModalComponent implements OnInit {
 
     ngOnInit() {
         this.form = this.fb.group({
-            address: [this.currentAddress || '', []],
+            address: [this.currentAddress || '', [Validators.maxLength(255)]],
+            municipality: [this.currentMunicipality || '', [Validators.maxLength(100)]],
+            neighborhood: [this.currentNeighborhood || '', [Validators.maxLength(100)]],
             phone: [this.currentPhone || '', [Validators.required, Validators.minLength(7), Validators.maxLength(20)]],
             personalEmail: [this.currentPersonalEmail || '', [Validators.required, Validators.email]],
         });
@@ -54,9 +56,9 @@ export class EditContactInfoModalComponent implements OnInit {
         if (this.form.invalid || this.isSubmitting) return;
 
         this.isSubmitting = true;
-        const { address, phone, personalEmail } = this.form.value;
+        const { address, municipality, neighborhood, phone, personalEmail } = this.form.value;
 
-        this.employeesService.updateMyContactInfo({ address, phone, personalEmail }).subscribe({
+        this.employeesService.updateMyContactInfo({ address, municipality, neighborhood, phone, personalEmail }).subscribe({
             next: async () => {
                 await this.toastService.success('Datos de contacto actualizados');
                 this.authService.refreshUserProfile().subscribe();

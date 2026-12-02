@@ -356,6 +356,12 @@ export class EmployeeDetailPage implements OnInit {
         });
     }
 
+    /** "Dirección, Barrio, Municipio" para el encabezado. */
+    get residenceLabel(): string {
+        const e = this.employee;
+        return e ? [e.address, e.neighborhood, e.municipality].filter(Boolean).join(', ') : '';
+    }
+
     get fullName(): string {
         return this.employee ? `${this.employee.firstName} ${this.employee.lastName}` : '';
     }

@@ -6,7 +6,10 @@ export interface Employee {
     documentType: string;
     birthDate: string;
     gender: string;
+    /** Dirección de residencia */
     address: string;
+    municipality?: string | null;
+    neighborhood?: string | null;
     personalPhone: string;
     personalEmail: string;
     corporateEmail: string;

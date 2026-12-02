@@ -63,14 +63,30 @@
             </app-form-select>
         </div>
 
-        <app-textarea-input
+        <app-text-input
             formControlName="address"
-            label="Dirección"
-            placeholder="Ej: Av. Principal 123, Lima"
+            label="Dirección de residencia"
+            placeholder="Ej: Calle 123 #45-67, apto 301"
             [required]="true"
             [readonly]="mode === 'view'"
-            [rows]="2">
-        </app-textarea-input>
+            [maxlength]="255">
+        </app-text-input>
+        <div class="form-row">
+            <app-text-input
+                formControlName="municipality"
+                label="Municipio"
+                placeholder="Ej: Medellín"
+                [readonly]="mode === 'view'"
+                [maxlength]="100">
+            </app-text-input>
+            <app-text-input
+                formControlName="neighborhood"
+                label="Barrio"
+                placeholder="Ej: Laureles"
+                [readonly]="mode === 'view'"
+                [maxlength]="100">
+            </app-text-input>
+        </div>
 
         <!-- Información de Contacto -->
         <h4 class="section-title">Información de Contacto</h4>

@@ -133,6 +133,12 @@ export class ProfilePage implements OnInit {
         });
     }
 
+    /** "Dirección, Barrio, Municipio" para el encabezado. */
+    get residenceLabel(): string {
+        const e = this.employee;
+        return e ? [e.address, e.neighborhood, e.municipality].filter(Boolean).join(', ') : '';
+    }
+
     get employee(): any {
         return this.currentUser?.profile?.employee || null;
     }
@@ -322,6 +328,8 @@ export class ProfilePage implements OnInit {
             component: EditContactInfoModalComponent,
             componentProps: {
                 currentAddress: this.employee?.address || '',
+                currentMunicipality: this.employee?.municipality || '',
+                currentNeighborhood: this.employee?.neighborhood || '',
                 currentPhone: this.employee?.personalPhone || '',
                 currentPersonalEmail: this.employee?.personalEmail || '',
             },
@@ -335,7 +343,7 @@ export class ProfilePage implements OnInit {
         }
     }
 
-    saveContactInfo(data: { address?: string; phone?: string; personalEmail?: string }) {
+    saveContactInfo(data: { address?: string; municipality?: string; neighborhood?: string; phone?: string; personalEmail?: string }) {
         this.employeesService.updateMyContactInfo(data).subscribe({
             next: () => {
                 this.authService.refreshUserProfile().subscribe({
