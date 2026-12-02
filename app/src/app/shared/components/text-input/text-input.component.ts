@@ -1,11 +1,12 @@
-import { Component, Input, forwardRef } from '@angular/core';
+import { Component, Injector, Input, forwardRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import {
     IonItem, IonLabel, IonInput, IonNote, IonIcon
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { informationCircleOutline } from 'ionicons/icons';
+import { informationCircleOutline, alertCircleOutline } from 'ionicons/icons';
+import { ControlResolver, ErrorMessages, getErrorMessage } from '../../helpers/field-validation';
 
 export type TextInputType = 'text' | 'email' | 'tel' | 'number' | 'url' | 'password';
 
@@ -56,8 +57,22 @@ export class TextInputComponent implements ControlValueAccessor {
     private onChange: (value: string) => void = () => {};
     private onTouched: () => void = () => {};
 
-    constructor() {
-        addIcons({ informationCircleOutline });
+    /** Muestra el error (campo y mensaje en rojo) cuando el campo es inválido y el usuario salió de él. */
+    @Input() showErrors = false;
+    /** Mensajes personalizados por tipo de error. */
+    @Input() errorMessages?: ErrorMessages;
+
+    private resolver: ControlResolver;
+
+    constructor(injector: Injector) {
+        addIcons({ informationCircleOutline, alertCircleOutline });
+        this.resolver = new ControlResolver(injector);
+    }
+
+    get errorText(): string | null {
+        const control = this.resolver.control;
+        if (!this.showErrors || !control || !control.invalid || !control.touched || !control.dirty) return null;
+        return getErrorMessage(control.errors, this.label, this.errorMessages);
     }
 
     writeValue(value: string): void {

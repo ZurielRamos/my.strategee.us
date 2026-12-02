@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import * as crypto from 'crypto';
@@ -8,10 +8,6 @@ import { Employee } from '@modules/core/employees/entities/employee.entity';
 import { EmergencyContact } from '@modules/core/employees/entities/emergency-contact.entity';
 import { EmployeeParafiscales } from '@modules/core/parafiscales/entities/employee-parafiscales.entity';
 import { EmployeeStatus } from '@modules/core/employees/enums/employee-status.enum';
-import { ContractType } from '@modules/core/contracts/enums/contract-type.enum';
-import { Company } from '@modules/organization/companies/entities/company.entity';
-import { Position } from '@modules/organization/positions/entities/position.entity';
-import { Department } from '@modules/organization/departments/entities/department.entity';
 
 @Injectable()
 export class EmployeeRegistrationsService {
@@ -20,12 +16,6 @@ export class EmployeeRegistrationsService {
         private readonly linksRepository: Repository<RegistrationLink>,
         @InjectRepository(Employee)
         private readonly employeesRepository: Repository<Employee>,
-        @InjectRepository(Company)
-        private readonly companiesRepository: Repository<Company>,
-        @InjectRepository(Position)
-        private readonly positionsRepository: Repository<Position>,
-        @InjectRepository(Department)
-        private readonly departmentsRepository: Repository<Department>,
         private readonly dataSource: DataSource,
     ) { }
 
@@ -58,14 +48,10 @@ export class EmployeeRegistrationsService {
         }
     }
 
-    async getOptions(token: string) {
+    /** Valida el enlace; el formulario público ya no requiere catálogos. */
+    async getOptions(token: string): Promise<{ valid: true }> {
         await this.assertValidToken(token);
-        const [companies, positions, departments] = await Promise.all([
-            this.companiesRepository.find({ select: { id: true, name: true }, order: { name: 'ASC' } }),
-            this.positionsRepository.find({ select: { id: true, name: true }, order: { name: 'ASC' } }),
-            this.departmentsRepository.find({ select: { id: true, name: true }, order: { name: 'ASC' } }),
-        ]);
-        return { companies, positions, departments, contractTypes: Object.values(ContractType) };
+        return { valid: true };
     }
 
     async submit(token: string, dto: SubmitRegistrationDto, ip: string | null = null): Promise<{ success: true }> {
@@ -74,15 +60,6 @@ export class EmployeeRegistrationsService {
         // Campo trampa: si viene lleno es un bot; se responde igual que un éxito.
         if (dto.website) {
             return { success: true };
-        }
-
-        const [company, position, department] = await Promise.all([
-            this.companiesRepository.findOne({ where: { id: dto.companyId } }),
-            this.positionsRepository.findOne({ where: { id: dto.positionId } }),
-            this.departmentsRepository.findOne({ where: { id: dto.departmentId } }),
-        ]);
-        if (!company || !position || !department) {
-            throw new BadRequestException('La empresa, el puesto o el departamento seleccionado no es válido');
         }
 
         const personalEmail = dto.personalEmail.trim().toLowerCase();
@@ -120,11 +97,6 @@ export class EmployeeRegistrationsService {
                 personalPhone: dto.personalPhone.trim(),
                 personalEmail,
                 corporateEmail,
-                hireDate: dto.hireDate as any,
-                contractType: dto.contractType,
-                companyId: dto.companyId,
-                positionId: dto.positionId,
-                departmentId: dto.departmentId,
                 isActive: false,
                 status: EmployeeStatus.PENDING,
                 termsAcceptedAt: new Date(),

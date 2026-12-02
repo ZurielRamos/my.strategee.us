@@ -9,6 +9,12 @@ ion-item {
     border-radius: 12px;
     transition: all 0.2s ease;
 
+    &.has-error {
+        margin-bottom: 0;
+        --background: #fff5f6;
+        box-shadow: 0 0 0 2px #eb445a;
+    }
+
     &:focus-within {
         --background: var(--app-card-bg);
         box-shadow: 0 0 0 2px var(--app-text-primary);

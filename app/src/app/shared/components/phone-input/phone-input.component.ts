@@ -1,6 +1,7 @@
-import { AfterViewInit, Component, ElementRef, forwardRef, Input, NgZone, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, forwardRef, Injector, Input, NgZone, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlResolver, ErrorMessages, getErrorMessage } from '../../helpers/field-validation';
 import {
     COUNTRY_DIAL_CODES,
     CountryDialCode,
@@ -40,6 +41,12 @@ export class PhoneInputComponent implements ControlValueAccessor, AfterViewInit,
     @Input() placeholder = 'Ej: 3001234567';
     @Input() required = false;
     @Input() readonly = false;
+    /** Texto de ayuda bajo el campo (se oculta mientras se muestra un error). */
+    @Input() helperText?: string;
+    /** Muestra el error (campo y mensaje en rojo) cuando el campo es inválido y el usuario salió de él. */
+    @Input() showErrors = false;
+    /** Mensajes personalizados por tipo de error. */
+    @Input() errorMessages?: ErrorMessages;
 
     selectedCountry: CountryDialCode = this.findCountry(DEFAULT_DIAL_CODE);
     number = '';
@@ -52,7 +59,17 @@ export class PhoneInputComponent implements ControlValueAccessor, AfterViewInit,
     private onChange: (value: string) => void = () => {};
     private onTouched: () => void = () => {};
 
-    constructor(private ngZone: NgZone) {}
+    private resolver: ControlResolver;
+
+    constructor(private ngZone: NgZone, injector: Injector) {
+        this.resolver = new ControlResolver(injector);
+    }
+
+    get errorText(): string | null {
+        const control = this.resolver.control;
+        if (!this.showErrors || !control || !control.invalid || !control.touched || !control.dirty) return null;
+        return getErrorMessage(control.errors, this.label, this.errorMessages);
+    }
 
     get codeDisplay(): string {
         return this.isSearching ? this.codeSearch : `+${this.selectedCountry.dialCode}`;

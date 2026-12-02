@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { IonContent, IonButton, IonIcon, IonSpinner, IonCheckbox } from '@ionic/angular/standalone';
@@ -16,15 +16,14 @@ import {
 } from 'ionicons/icons';
 import { environment } from 'src/environments/environment';
 import { TextInputComponent } from '../../components/text-input/text-input.component';
-import { DateInputComponent } from '../../components/date-input/date-input.component';
+import { SimpleDateInputComponent } from '../../components/simple-date-input/simple-date-input.component';
 import { PhoneInputComponent } from '../../components/phone-input/phone-input.component';
 import { FormSelectComponent, SelectOption } from '../../components/form-select/form-select.component';
+import { ErrorMessages, strictEmailValidator } from '../../helpers/field-validation';
 import { LEGAL_VERSION } from '../../legal/legal-content';
 import { GENDER_OPTIONS } from '../../../admin/employees/helpers/gender.helper';
 
 type PageState = 'loading' | 'invalid' | 'form' | 'success';
-
-interface NamedOption { id: string; name: string; }
 
 @Component({
     selector: 'app-employee-registration',
@@ -40,13 +39,46 @@ interface NamedOption { id: string; name: string; }
         IonSpinner,
         IonCheckbox,
         TextInputComponent,
-        DateInputComponent,
+        SimpleDateInputComponent,
         PhoneInputComponent,
         FormSelectComponent,
     ],
 })
 export class EmployeeRegistrationPage implements OnInit {
-    readonly steps = ['Personal', 'Laboral', 'Emergencia', 'Parafiscales', 'Términos'];
+    private readonly currentYear = new Date().getFullYear();
+    /** Rango de años del selector de fecha de nacimiento (de 16 a 90 años). */
+    readonly minBirthYear = this.currentYear - 90;
+    readonly maxBirthYear = this.currentYear - 16;
+
+    /** Mensajes de error en lenguaje claro para los campos de este formulario. */
+    readonly msgs: Record<'name' | 'documentNumber' | 'select' | 'address' | 'municipality' | 'neighborhood' | 'phone' | 'email' | 'relationship', ErrorMessages> = {
+        name: {
+            required: 'Este dato es obligatorio. Escríbelo con letras (mínimo 2).',
+            minlength: 'Es muy corto: escribe al menos 2 letras.',
+        },
+        documentNumber: {
+            required: 'Escribe el número de tu documento. Es obligatorio.',
+            minlength: 'El número parece incompleto: debe tener al menos 5 caracteres.',
+            pattern: 'Usa solo letras y números, sin puntos, comas, espacios ni guiones. Ejemplo: 1020304050.',
+        },
+        select: { required: 'Selecciona una opción de la lista desplegable.' },
+        address: {
+            required: 'Escribe la dirección donde vives. Ejemplo: Calle 123 #45-67, apto 301.',
+        },
+        municipality: { required: 'Escribe el municipio o ciudad donde vives. Ejemplo: Medellín.' },
+        neighborhood: { required: 'Escribe el barrio o vereda donde vives. Ejemplo: Laureles.' },
+        phone: {
+            required: 'Escribe tu número de teléfono. Es obligatorio.',
+            minlength: 'El número parece incompleto. Revisa que hayas escrito todos los dígitos.',
+        },
+        email: {
+            required: 'Escribe un correo electrónico. Es obligatorio.',
+            email: 'El correo no es válido. Debe tener el formato nombre@empresa.com: texto, luego @, y un dominio con punto (por ejemplo .com).',
+        },
+        relationship: { required: 'Indica qué es esta persona para ti. Ejemplo: madre, hermano, esposa.' },
+    };
+
+    readonly steps = ['Personal', 'Emergencia', 'Parafiscales', 'Términos'];
     readonly legalVersion = LEGAL_VERSION;
     readonly maxContacts = 3;
 
@@ -55,10 +87,6 @@ export class EmployeeRegistrationPage implements OnInit {
     isSubmitting = false;
     errorMessage = '';
 
-    companies: NamedOption[] = [];
-    positions: NamedOption[] = [];
-    departments: NamedOption[] = [];
-    contractTypes: string[] = [];
 
     form!: FormGroup;
     private token = '';
@@ -82,14 +110,8 @@ export class EmployeeRegistrationPage implements OnInit {
     ngOnInit() {
         this.token = this.route.snapshot.paramMap.get('token') || '';
         this.buildForm();
-        this.http.get<any>(`${environment.apiUrl}/public/employee-registration/${encodeURIComponent(this.token)}/options`).subscribe({
-            next: (options) => {
-                this.companies = options.companies;
-                this.positions = options.positions;
-                this.departments = options.departments;
-                this.contractTypes = options.contractTypes;
-                this.state = 'form';
-            },
+        this.http.get(`${environment.apiUrl}/public/employee-registration/${encodeURIComponent(this.token)}/options`).subscribe({
+            next: () => (this.state = 'form'),
             error: () => (this.state = 'invalid'),
         });
     }
@@ -97,25 +119,18 @@ export class EmployeeRegistrationPage implements OnInit {
     private buildForm() {
         this.form = this.fb.group({
             personal: this.fb.group({
-                firstName: ['', [Validators.required, Validators.maxLength(100)]],
-                lastName: ['', [Validators.required, Validators.maxLength(100)]],
+                firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+                lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
                 documentType: ['CC', [Validators.required]],
-                documentNumber: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(50)]],
+                documentNumber: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(/^[A-Za-z0-9]+$/)]],
                 birthDate: ['', [Validators.required]],
                 gender: ['', [Validators.required]],
                 address: ['', [Validators.required, Validators.maxLength(255)]],
                 municipality: ['', [Validators.required, Validators.maxLength(100)]],
                 neighborhood: ['', [Validators.required, Validators.maxLength(100)]],
-                personalPhone: ['', [Validators.required]],
-                personalEmail: ['', [Validators.required, Validators.email]],
-                corporateEmail: ['', [Validators.required, Validators.email]],
-            }),
-            work: this.fb.group({
-                hireDate: ['', [Validators.required]],
-                contractType: ['', [Validators.required]],
-                companyId: ['', [Validators.required]],
-                positionId: ['', [Validators.required]],
-                departmentId: ['', [Validators.required]],
+                personalPhone: ['', [Validators.required, Validators.minLength(9)]],
+                personalEmail: ['', [Validators.required, strictEmailValidator]],
+                corporateEmail: ['', [Validators.required, strictEmailValidator]],
             }),
             emergencyContacts: this.fb.array([this.newContact()]),
             parafiscales: this.fb.group({
@@ -138,8 +153,8 @@ export class EmployeeRegistrationPage implements OnInit {
         return this.fb.group({
             name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
             relationship: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-            phone: ['', [Validators.required]],
-            email: ['', [Validators.email]],
+            phone: ['', [Validators.required, Validators.minLength(9)]],
+            email: ['', [strictEmailValidator]],
         });
     }
 
@@ -177,26 +192,13 @@ export class EmployeeRegistrationPage implements OnInit {
     get genderOptions(): SelectOption[] {
         return GENDER_OPTIONS.map(g => ({ value: g.value, label: g.label }));
     }
-    get contractTypeOptions(): SelectOption[] {
-        return this.contractTypes.map(t => ({ value: t, label: t }));
-    }
-    get companyOptions(): SelectOption[] {
-        return this.companies.map(c => ({ value: c.id, label: c.name }));
-    }
-    get positionOptions(): SelectOption[] {
-        return this.positions.map(p => ({ value: p.id, label: p.name }));
-    }
-    get departmentOptions(): SelectOption[] {
-        return this.departments.map(d => ({ value: d.id, label: d.name }));
-    }
 
     // ---------------------------------------------------------------- pasos
     private stepControl(step: number) {
         switch (step) {
             case 0: return this.form.get('personal')!;
-            case 1: return this.form.get('work')!;
-            case 2: return this.contacts;
-            case 3: return this.form.get('parafiscales')!;
+            case 1: return this.contacts;
+            case 2: return this.form.get('parafiscales')!;
             default: return this.form.get('consent')!;
         }
     }
@@ -211,13 +213,48 @@ export class EmployeeRegistrationPage implements OnInit {
 
     next() {
         if (!this.isStepValid) {
-            this.stepControl(this.currentStep).markAllAsTouched();
+            this.showStepErrors(this.currentStep);
             return;
         }
+        this.errorMessage = '';
         if (!this.isLastStep) {
             this.currentStep++;
             this.scrollTop();
         }
+    }
+
+    /** Marca los campos del paso como tocados (se pintan en rojo) y lleva al primero con error. */
+    private showStepErrors(step: number) {
+        const control = this.stepControl(step);
+        control.markAllAsTouched();
+        this.markAllDirty(control);
+        const count = this.countInvalid(control);
+        this.errorMessage = count === 1
+            ? 'Hay 1 campo por corregir. Revisa el que está marcado en rojo.'
+            : `Hay ${count} campos por corregir. Revisa los que están marcados en rojo.`;
+        // Esperar a que Angular pinte los errores antes de buscar el primero
+        setTimeout(() => {
+            const first = document.querySelector('.form-card .has-error, .form-card .consent-error') as HTMLElement | null;
+            first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 50);
+    }
+
+    private markAllDirty(control: AbstractControl) {
+        control.markAsDirty({ onlySelf: true });
+        const children = (control as any).controls;
+        if (children) Object.values<AbstractControl>(children).forEach(c => this.markAllDirty(c));
+    }
+
+    /** Cuenta los controles (hoja) inválidos, para el mensaje de resumen. */
+    private countInvalid(control: AbstractControl): number {
+        const children = (control as any).controls;
+        if (!children) return control.invalid ? 1 : 0;
+        return Object.values<AbstractControl>(children).reduce((n, c) => n + this.countInvalid(c), 0);
+    }
+
+    consentError(name: string): boolean {
+        const c = this.form.get(['consent', name]);
+        return !!c && c.invalid && c.touched && c.dirty;
     }
 
     back() {
@@ -236,8 +273,12 @@ export class EmployeeRegistrationPage implements OnInit {
     submit() {
         if (this.isSubmitting) return;
         if (!this.form.valid) {
-            this.form.markAllAsTouched();
-            this.errorMessage = 'Revisa los campos obligatorios de todos los pasos.';
+            // Llevar al usuario al primer paso que tenga errores
+            const badStep = this.steps.findIndex((_, i) => this.stepControl(i).invalid);
+            if (badStep !== this.currentStep) {
+                this.currentStep = badStep;
+            }
+            this.showStepErrors(badStep);
             return;
         }
         this.isSubmitting = true;
@@ -246,7 +287,6 @@ export class EmployeeRegistrationPage implements OnInit {
         const value = this.form.getRawValue();
         const payload = {
             ...value.personal,
-            ...value.work,
             emergencyContacts: value.emergencyContacts.map((c: any) => ({
                 name: c.name,
                 relationship: c.relationship,

@@ -1,5 +1,5 @@
-<div class="phone-input-container">
-    <div class="phone-field" [class.disabled]="disabled">
+<div class="phone-input-container" [class.with-message]="!!errorText || !!helperText">
+    <div class="phone-field" [class.disabled]="disabled" [class.has-error]="!!errorText">
         <label class="phone-label">
             {{ label }}
             @if (required) {
@@ -33,7 +33,17 @@
                 [readonly]="readonly"
                 [disabled]="disabled"
                 (input)="onNumberInput($event)"
+                [attr.aria-invalid]="!!errorText"
                 (blur)="onNumberBlur()" />
         </div>
     </div>
+    @if (helperText && !errorText) {
+        <p class="field-help">{{ helperText }}</p>
+    }
+    @if (errorText) {
+        <p class="field-error" role="alert">
+            <span class="field-error-icon">!</span>
+            <span>{{ errorText }}</span>
+        </p>
+    }
 </div>

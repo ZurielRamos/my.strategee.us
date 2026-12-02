@@ -5,7 +5,7 @@
             @if (document) {
             <h1>{{ document.title }}</h1>
             <p class="meta">Versión {{ version }} · Última actualización: {{ updated }}</p>
-            } @else {
+            } @else if (notFound) {
             <h1>Documento no encontrado</h1>
             }
         </header>

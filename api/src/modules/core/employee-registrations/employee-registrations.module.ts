@@ -10,12 +10,13 @@ import {
     EmployeeRegistrationLinkController,
     PublicEmployeeRegistrationController,
 } from './employee-registrations.controller';
+import { LegalConfigController } from './legal-config.controller';
 import { RegistrationRateLimitGuard } from './guards/registration-rate-limit.guard';
 import { IamModule } from '@modules/iam/iam.module';
 
 @Module({
     imports: [TypeOrmModule.forFeature([RegistrationLink, Employee, Company, Position, Department]), IamModule],
-    controllers: [PublicEmployeeRegistrationController, EmployeeRegistrationLinkController],
+    controllers: [PublicEmployeeRegistrationController, EmployeeRegistrationLinkController, LegalConfigController],
     providers: [EmployeeRegistrationsService, RegistrationRateLimitGuard],
 })
 export class EmployeeRegistrationsModule { }

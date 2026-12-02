@@ -1,5 +1,5 @@
-<div class="text-input-container">
-    <ion-item lines="none">
+<div class="text-input-container" [class.with-message]="!!errorText">
+    <ion-item lines="none" [class.has-error]="!!errorText">
         <ion-label position="stacked">
             {{ label }}
             @if (required) {
@@ -19,12 +19,13 @@
             [inputmode]="inputMode"
             [readonly]="readonly"
             [disabled]="disabled"
+            [attr.aria-invalid]="!!errorText"
             (ionInput)="onValueChange($event)"
             (ionFocus)="onFocus($event)"
             (ionBlur)="onBlur()">
         </ion-input>
         
-        @if (helperText) {
+        @if (helperText && !errorText) {
             <ion-note slot="helper">
                 @if (helperIcon) {
                     <ion-icon [name]="helperIcon"></ion-icon>
@@ -33,4 +34,10 @@
             </ion-note>
         }
     </ion-item>
+    @if (errorText) {
+        <p class="field-error" role="alert">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            <span>{{ errorText }}</span>
+        </p>
+    }
 </div>

@@ -2,15 +2,27 @@
  * Contenido legal de My Strategee: Términos y Condiciones de Uso y
  * Política de Tratamiento de Datos Personales (Colombia).
  *
- * IMPORTANTE: completar los datos de LEGAL_CONFIG con la información real del
- * Responsable y hacer revisar los textos por un abogado antes de su publicación.
+ * IMPORTANTE: los datos del Responsable se configuran en el .env del API (LEGAL_*).
+ * Hacer revisar los textos por un abogado antes de su publicación.
  * Cada vez que cambie el contenido, actualizar LEGAL_VERSION y LEGAL_UPDATED.
  */
 
 export const LEGAL_VERSION = '1.0';
 export const LEGAL_UPDATED = '25 de noviembre de 2026';
 
-export const LEGAL_CONFIG = {
+/** Datos del Responsable del Tratamiento. Los entrega el API desde el .env (LEGAL_*). */
+export interface LegalConfig {
+    brand: string;
+    legalName: string;
+    nit: string;
+    address: string;
+    city: string;
+    privacyEmail: string;
+    phone: string;
+}
+
+/** Valores de respaldo si el API no responde. */
+export const DEFAULT_LEGAL_CONFIG: LegalConfig = {
     brand: 'My Strategee',
     legalName: '[RAZÓN SOCIAL DEL RESPONSABLE]',
     nit: '[NIT]',
@@ -20,8 +32,8 @@ export const LEGAL_CONFIG = {
     phone: '[TELÉFONO DE CONTACTO]',
 };
 
-/** Verdadero mientras queden datos de LEGAL_CONFIG por completar. */
-export const LEGAL_CONFIG_PENDING = Object.values(LEGAL_CONFIG).some(v => v.startsWith('['));
+/** Verdadero mientras queden datos del Responsable por completar. */
+export const isLegalConfigPending = (config: LegalConfig) => Object.values(config).some(v => v.startsWith('['));
 
 export interface LegalSection {
     title: string;
@@ -38,13 +50,14 @@ export interface LegalDocument {
     sections: LegalSection[];
 }
 
-const c = LEGAL_CONFIG;
+/** Construye los documentos legales insertando los datos del Responsable. */
+export function buildLegalDocuments(c: LegalConfig): Record<string, LegalDocument> {
 const responsable = `${c.legalName}, identificada con NIT ${c.nit}, con domicilio principal en ${c.city} (${c.address})`;
 
 // ===========================================================================
 // TÉRMINOS Y CONDICIONES DE USO
 // ===========================================================================
-export const TERMS_DOCUMENT: LegalDocument = {
+const TERMS_DOCUMENT: LegalDocument = {
     slug: 'terminos',
     title: 'Términos y Condiciones de Uso',
     intro: [
@@ -230,7 +243,7 @@ export const TERMS_DOCUMENT: LegalDocument = {
 // ===========================================================================
 // POLÍTICA DE TRATAMIENTO DE DATOS PERSONALES Y AUTORIZACIÓN
 // ===========================================================================
-export const PRIVACY_DOCUMENT: LegalDocument = {
+const PRIVACY_DOCUMENT: LegalDocument = {
     slug: 'privacidad',
     title: 'Política de Tratamiento de Datos Personales y Autorización',
     intro: [
@@ -410,7 +423,9 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
     ],
 };
 
-export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
-    terminos: TERMS_DOCUMENT,
-    privacidad: PRIVACY_DOCUMENT,
-};
+
+    return {
+        terminos: TERMS_DOCUMENT,
+        privacidad: PRIVACY_DOCUMENT,
+    };
+}

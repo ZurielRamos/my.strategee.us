@@ -1,4 +1,4 @@
-import { Component, Input, forwardRef } from '@angular/core';
+import { Component, Injector, Input, forwardRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import {
@@ -9,6 +9,9 @@ import {
     IonNote,
     IonIcon
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { alertCircleOutline } from 'ionicons/icons';
+import { ControlResolver, ErrorMessages, getErrorMessage } from '../../helpers/field-validation';
 
 export interface SelectOption {
     value: any;
@@ -75,8 +78,30 @@ export class FormSelectComponent implements ControlValueAccessor {
     /** Interface del select: 'alert' | 'action-sheet' | 'popover' */
     @Input() interface: 'alert' | 'action-sheet' | 'popover' = 'popover';
 
+    /** Muestra el error (campo y mensaje en rojo) cuando el campo es inválido y el usuario salió de él. */
+    @Input() showErrors = false;
+    /** Mensajes personalizados por tipo de error. */
+    @Input() errorMessages?: ErrorMessages;
+
     value: any = null;
     disabled = false;
+
+    private resolver: ControlResolver;
+
+    constructor(injector: Injector) {
+        addIcons({ alertCircleOutline });
+        this.resolver = new ControlResolver(injector);
+    }
+
+    get errorText(): string | null {
+        const control = this.resolver.control;
+        if (!this.showErrors || !control || !control.invalid || !control.touched || !control.dirty) return null;
+        return getErrorMessage(control.errors, this.label, this.errorMessages);
+    }
+
+    onBlur(): void {
+        this.onTouched();
+    }
 
     // ControlValueAccessor callbacks
     private onChange: (value: any) => void = () => {};

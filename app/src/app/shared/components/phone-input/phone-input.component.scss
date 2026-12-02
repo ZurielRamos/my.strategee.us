@@ -3,6 +3,10 @@
     position: relative;
     margin-bottom: 16px;
 
+    &.with-message {
+        margin-bottom: 0;
+    }
+
     .phone-field {
         background: var(--app-hover-bg);
         border-radius: 12px;
@@ -17,6 +21,11 @@
 
         &.disabled {
             opacity: 0.5;
+        }
+
+        &.has-error {
+            background: #fff5f6;
+            box-shadow: 0 0 0 2px #eb445a;
         }
     }
 

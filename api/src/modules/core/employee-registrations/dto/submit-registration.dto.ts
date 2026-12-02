@@ -10,7 +10,6 @@ import {
     IsNotEmpty,
     IsOptional,
     IsString,
-    IsUUID,
     Length,
     MaxLength,
     ValidateNested,
@@ -18,7 +17,6 @@ import {
 import { Type } from 'class-transformer';
 import { DocumentType } from '@modules/core/employees/enums/document-type.enum';
 import { Gender } from '@modules/core/employees/enums/gender.enum';
-import { ContractType } from '@modules/core/contracts/enums/contract-type.enum';
 import { CreateEmergencyContactDto } from '@modules/core/employees/dto/create-emergency-contact.dto';
 import { UpsertParafiscalesDto } from '@modules/core/parafiscales/dto/upsert-parafiscales.dto';
 
@@ -57,22 +55,6 @@ export class SubmitRegistrationDto {
 
     @ApiProperty() @IsEmail() @MaxLength(100)
     corporateEmail: string;
-
-    // --- Información laboral
-    @ApiProperty({ example: '2024-02-01' }) @IsDateString()
-    hireDate: string;
-
-    @ApiProperty({ enum: ContractType }) @IsEnum(ContractType)
-    contractType: ContractType;
-
-    @ApiProperty() @IsUUID('all')
-    companyId: string;
-
-    @ApiProperty() @IsUUID('all')
-    positionId: string;
-
-    @ApiProperty() @IsUUID('all')
-    departmentId: string;
 
     // --- Contactos de emergencia
     @ApiProperty({ type: [CreateEmergencyContactDto] })

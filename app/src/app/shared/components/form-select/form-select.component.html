@@ -1,8 +1,10 @@
-<ion-item lines="none">
+<div class="select-container">
+<ion-item lines="none" [class.has-error]="!!errorText">
     <ion-label position="stacked">{{ displayLabel }}</ion-label>
     <ion-select 
         [value]="value"
         (ionChange)="onValueChange($event)"
+        (ionBlur)="onBlur()"
         [placeholder]="placeholder"
         [interface]="interface"
         [disabled]="disabled">
@@ -12,7 +14,7 @@
             </ion-select-option>
         }
     </ion-select>
-    @if (helperText) {
+    @if (helperText && !errorText) {
         <ion-note slot="helper">
             @if (helperIcon) {
                 <ion-icon [name]="helperIcon"></ion-icon>
@@ -21,3 +23,10 @@
         </ion-note>
     }
 </ion-item>
+@if (errorText) {
+    <p class="field-error" role="alert">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ errorText }}</span>
+    </p>
+}
+</div>

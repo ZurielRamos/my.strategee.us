@@ -1,0 +1,37 @@
+<div class="simple-date-input" #box [class.disabled]="disabled" [class.has-error]="!!errorText" [class.with-message]="!!errorText || !!helperText" (focusout)="onFocusOut($event, box)">
+    <div class="label">
+        {{ label }}
+        @if (required) {
+            <span class="required-indicator"> *</span>
+        }
+    </div>
+    <div class="selects">
+        <select class="day" [disabled]="disabled" (change)="onSelect('day', $event)" aria-label="Día" [attr.aria-invalid]="!!errorText">
+            <option value="" [selected]="!day">Día</option>
+            @for (d of days; track d) {
+                <option [value]="d" [selected]="d === day">{{ d }}</option>
+            }
+        </select>
+        <select class="month" [disabled]="disabled" (change)="onSelect('month', $event)" aria-label="Mes">
+            <option value="" [selected]="!month">Mes</option>
+            @for (m of months; track m.value) {
+                <option [value]="m.value" [selected]="m.value === month">{{ m.name }}</option>
+            }
+        </select>
+        <select class="year" [disabled]="disabled" (change)="onSelect('year', $event)" aria-label="Año">
+            <option value="" [selected]="!year">Año</option>
+            @for (y of years; track y) {
+                <option [value]="y" [selected]="y === year">{{ y }}</option>
+            }
+        </select>
+    </div>
+</div>
+@if (helperText && !errorText) {
+    <p class="field-help">{{ helperText }}</p>
+}
+@if (errorText) {
+    <p class="field-error" role="alert">
+        <span class="field-error-icon">!</span>
+        <span>{{ errorText }}</span>
+    </p>
+}
