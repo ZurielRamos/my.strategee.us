@@ -1,0 +1,51 @@
+<ion-card class="health-card">
+    <ion-card-header>
+        <ion-card-title>
+            <ion-icon name="medkit-outline"></ion-icon>
+            Salud y emergencias
+        </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+        @if (loading) {
+        <div class="state"><ion-spinner name="crescent"></ion-spinner></div>
+        } @else if (!health) {
+        <div class="state">
+            <ion-icon name="medkit-outline"></ion-icon>
+            <p>{{ emptyText }}</p>
+        </div>
+        } @else {
+        <div class="row">
+            <span class="label">Tipo de sangre</span>
+            <span class="blood-type">{{ bloodTypeLabel }}</span>
+        </div>
+        <div class="group">
+            <span class="label">Alergias</span>
+            <ul>
+                @for (item of health.allergies; track $index) {
+                <li>{{ item.name }}@if (item.detail) { <span class="detail"> · Reacción: {{ item.detail }}</span> }</li>
+                }
+            </ul>
+        </div>
+        <div class="group">
+            <span class="label">Condiciones médicas relevantes</span>
+            <ul>
+                @for (item of health.conditions; track $index) {
+                <li>{{ item.name }}</li>
+                }
+            </ul>
+        </div>
+        <div class="group">
+            <span class="label">Medicamentos de uso permanente</span>
+            <ul>
+                @for (item of health.medications; track $index) {
+                <li>{{ item.name }}@if (item.detail) { <span class="detail"> · Dosis: {{ item.detail }}</span> }</li>
+                }
+            </ul>
+        </div>
+        <div class="group">
+            <span class="label">Otra información importante</span>
+            <p class="other">{{ health.otherInfo }}</p>
+        </div>
+        }
+    </ion-card-content>
+</ion-card>

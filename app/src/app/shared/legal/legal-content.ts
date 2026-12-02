@@ -7,8 +7,8 @@
  * Cada vez que cambie el contenido, actualizar LEGAL_VERSION y LEGAL_UPDATED.
  */
 
-export const LEGAL_VERSION = '1.0';
-export const LEGAL_UPDATED = '25 de noviembre de 2026';
+export const LEGAL_VERSION = '1.1';
+export const LEGAL_UPDATED = '2 de diciembre de 2026';
 
 /** Datos del Responsable del Tratamiento. Los entrega el API desde el .env (LEGAL_*). */
 export interface LegalConfig {
@@ -300,6 +300,7 @@ const PRIVACY_DOCUMENT: LegalDocument = {
                 'Información económica: salario, compensaciones, beneficios, ingresos y descuentos asociados a la relación laboral o contractual.',
                 'Gestión del talento: solicitudes de vacaciones, permisos, incapacidades, tiempo compensado y días obsequiados, saldos, capacitaciones realizadas, tareas, actas de reunión y eventos de calendario.',
                 'Datos de terceros: nombre, parentesco, teléfono y correo de sus contactos de emergencia.',
+                'Salud y atención de emergencias (datos sensibles): tipo de sangre, alergias, condiciones médicas relevantes, medicamentos de uso permanente y otra información de salud importante ante una emergencia.',
                 'Imagen y firma: fotografía de perfil y firma electrónica o trazo de firma en formatos de recepción de activos.',
                 'Datos técnicos y de uso: credenciales de acceso (la contraseña se almacena cifrada), direcciones IP, identificadores de dispositivos, tokens de notificaciones push, dispositivos de WhatsApp vinculados, registros de actividad y de auditoría, fecha, hora y versión de la aceptación de estos documentos.',
                 'Información de activos y credenciales corporativas asignadas al Titular, y la información que el Titular cargue voluntariamente en la Plataforma.',
@@ -308,7 +309,7 @@ const PRIVACY_DOCUMENT: LegalDocument = {
         {
             title: '5. Datos sensibles y datos de menores de edad',
             paragraphs: [
-                'Algunos de los datos tratados pueden ser sensibles o revelar información sensible, como los relacionados con la afiliación a EPS o con incapacidades y licencias médicas, o la fotografía de perfil cuando permita identificar de manera única a la persona. El Titular no está obligado a autorizar el Tratamiento de datos sensibles ni a responder preguntas sobre ellos. Sin embargo, la entrega de algunos de estos datos es necesaria para cumplir obligaciones legales de afiliación a la seguridad social y para la ejecución de la relación laboral o contractual.',
+                'Algunos de los datos tratados pueden ser sensibles o revelar información sensible, como el tipo de sangre, las alergias, las condiciones médicas y los medicamentos de uso permanente informados para la atención de emergencias, los relacionados con la afiliación a EPS o con incapacidades y licencias médicas, o la fotografía de perfil cuando permita identificar de manera única a la persona. El Titular no está obligado a autorizar el Tratamiento de datos sensibles ni a responder preguntas sobre ellos. Sin embargo, la entrega de algunos de estos datos es necesaria para cumplir obligaciones legales de afiliación a la seguridad social y para la ejecución de la relación laboral o contractual.',
                 'Los datos sensibles se tratarán exclusivamente para las finalidades descritas en esta Política que sean estrictamente necesarias, con acceso restringido al personal autorizado y con medidas reforzadas de seguridad. Ninguna actividad de la Compañía estará condicionada a que el Titular suministre datos sensibles que no sean indispensables.',
                 'La Compañía solo trata datos de niños, niñas y adolescentes cuando la ley lo permite y se garantiza el respeto de sus derechos prevalentes. Si el Titular es menor de dieciocho (18) años, el Tratamiento requiere la autorización de su representante legal y, para la vinculación laboral de menores, el cumplimiento de las exigencias del Código de la Infancia y la Adolescencia y del Código Sustantivo del Trabajo (incluida la autorización de la autoridad competente).',
             ],
@@ -332,6 +333,7 @@ const PRIVACY_DOCUMENT: LegalDocument = {
                 'Administrar capacitaciones, evaluaciones, tareas, actas de reunión, calendario y demás herramientas de productividad.',
                 'Asignar y controlar activos de inventario y credenciales corporativas, y gestionar los formatos de recepción y firma electrónica.',
                 'Contactar a las personas indicadas como contactos de emergencia cuando sea necesario.',
+                'Atender de forma oportuna una emergencia de salud del Titular durante la relación laboral o contractual, y suministrar su información de salud (tipo de sangre, alergias, condiciones y medicamentos) al personal médico o de socorro que lo atienda.',
                 'Enviar comunicaciones operativas, notificaciones push, correos electrónicos y mensajes de WhatsApp relacionados con la Plataforma y con la relación con la Compañía.',
                 'Garantizar la seguridad de la información y de la Plataforma, prevenir fraudes y accesos no autorizados, y mantener registros de auditoría y trazabilidad.',
                 'Elaborar estadísticas, indicadores y reportes internos de gestión humana, de forma agregada o disociada cuando sea posible.',

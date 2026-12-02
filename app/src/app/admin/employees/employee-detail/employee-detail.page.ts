@@ -87,6 +87,9 @@ import { CompensatedTimeBalance } from '../../../employee/requests/models/compen
 import { AuditHistoryModalComponent } from '../../../shared/components/audit-history-modal/audit-history-modal.component';
 import { EmergencyContactsService } from '../../../shared/services/emergency-contacts.service';
 import { EmergencyContact } from '../../../shared/models/emergency-contact.model';
+import { EmployeeHealthService } from '../../../shared/services/employee-health.service';
+import { EmployeeHealth } from '../../../shared/models/employee-health.model';
+import { HealthInfoCardComponent } from '../../../shared/components/health-info-card/health-info-card.component';
 import { ContactInfoLog } from '../services/employees.service';
 import { ParafiscalesService } from '../services/parafiscales.service';
 import { ParafiscalesModalComponent } from '../components/parafiscales-modal/parafiscales-modal.component';
@@ -103,6 +106,7 @@ import { EmployeeParafiscales } from '../models/parafiscales.model';
         IonContent,
         IonButton,
         IonIcon,
+        HealthInfoCardComponent,
         IonSpinner,
         IonCard,
         IonCardHeader,
@@ -127,6 +131,8 @@ export class EmployeeDetailPage implements OnInit {
 
     emergencyContacts: EmergencyContact[] = [];
     isLoadingEmergencyContacts = false;
+    health: EmployeeHealth | null = null;
+    isLoadingHealth = false;
 
     contactInfoLogs: ContactInfoLog[] = [];
     isLoadingContactLogs = false;
@@ -152,6 +158,7 @@ export class EmployeeDetailPage implements OnInit {
         private energyzeDaysService: EnergyzeDaysService,
         private giftedDaysAdminService: GiftedDaysAdminService,
         private emergencyContactsService: EmergencyContactsService,
+        private employeeHealthService: EmployeeHealthService,
         private parafiscalesService: ParafiscalesService,
     ) {
         addIcons({
@@ -191,6 +198,7 @@ export class EmployeeDetailPage implements OnInit {
         if (this.employeeId) {
             this.loadEmployee();
             this.loadEmergencyContacts();
+            this.loadHealth();
             this.loadContactInfoLogs();
             this.loadParafiscales();
         }
@@ -209,6 +217,20 @@ export class EmployeeDetailPage implements OnInit {
                 console.error('Error loading employee:', error);
                 this.isLoading = false;
             }
+        });
+    }
+
+    loadHealth() {
+        this.isLoadingHealth = true;
+        this.employeeHealthService.getByEmployee(this.employeeId).subscribe({
+            next: (health) => {
+                this.health = health;
+                this.isLoadingHealth = false;
+            },
+            error: (err) => {
+                console.error('Error loading employee health:', err);
+                this.isLoadingHealth = false;
+            },
         });
     }
 

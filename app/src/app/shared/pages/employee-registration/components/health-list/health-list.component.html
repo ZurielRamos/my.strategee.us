@@ -1,0 +1,30 @@
+<section class="health-list">
+    <h3 class="list-title">{{ title }}</h3>
+    @if (hint) {
+    <p class="list-hint">{{ hint }}</p>
+    }
+    @for (item of array.controls; track item; let i = $index) {
+    <div class="health-item" [formGroup]="group(i)">
+        <div class="item-header">
+            <span>{{ itemLabel }} {{ i + 1 }}</span>
+            @if (array.length > 1) {
+            <ion-button fill="clear" color="danger" size="small" (click)="remove(i)">
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+            }
+        </div>
+        <app-text-input [showErrors]="true" formControlName="name" [label]="itemLabel" [placeholder]="namePlaceholder"
+            [helperText]="nameHelper" [errorMessages]="nameErrors" [maxlength]="150" [required]="true"></app-text-input>
+        @if (detailLabel) {
+        <app-text-input [showErrors]="true" formControlName="detail" [label]="detailLabel + ' (opcional)'"
+            [placeholder]="detailPlaceholder" [maxlength]="150"></app-text-input>
+        }
+    </div>
+    }
+    @if (array.length < maxItems) {
+    <ion-button fill="outline" color="dark" size="small" (click)="add()">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        Agregar otra
+    </ion-button>
+    }
+</section>

@@ -92,8 +92,35 @@
             </div>
             }
 
-            <!-- Paso 3: Parafiscales -->
+            <!-- Paso 3: Salud y emergencias -->
             @if (currentStep === 2) {
+            <div formGroupName="health">
+                <h2 class="step-title">Salud y emergencias</h2>
+                <p class="step-hint">
+                    Esta información solo se usará para atenderte mejor si ocurre una emergencia. Todos los campos son obligatorios:
+                    si no tienes nada que agregar, escribe expresamente <strong>"Ninguna"</strong>.
+                </p>
+                <app-form-select [showErrors]="true" label="Tipo de sangre" [options]="bloodTypeOptions" formControlName="bloodType"
+                    placeholder="Seleccione tipo de sangre" helperText="Está en tu carnet de EPS o en tu examen de laboratorio. Si no lo conoces, elige &quot;No lo sé&quot;."
+                    [errorMessages]="msgs.bloodType" [required]="true"></app-form-select>
+                <app-health-list [array]="allergies" title="Alergias" itemLabel="Alergia"
+                    hint="Medicamentos, alimentos, picaduras u otras. Si no tienes ninguna, escribe &quot;Ninguna&quot;."
+                    namePlaceholder="Ej: Penicilina, o escribe Ninguna" [nameErrors]="msgs.allergy"
+                    detailLabel="Reacción" detailPlaceholder="Ej: Urticaria, dificultad para respirar"></app-health-list>
+                <app-health-list [array]="conditions" title="Condiciones médicas relevantes" itemLabel="Condición"
+                    hint="Enfermedades o condiciones que un médico debería conocer en una emergencia. Si no tienes ninguna, escribe &quot;Ninguna&quot;."
+                    namePlaceholder="Ej: Asma, diabetes, hipertensión, o escribe Ninguna" [nameErrors]="msgs.condition"></app-health-list>
+                <app-health-list [array]="medications" title="Medicamentos de uso permanente" itemLabel="Medicamento"
+                    hint="Los que tomas de forma continua. Si no tomas ninguno, escribe &quot;Ninguna&quot;."
+                    namePlaceholder="Ej: Losartán, o escribe Ninguna" [nameErrors]="msgs.medication"
+                    detailLabel="Dosis" detailPlaceholder="Ej: 50 mg cada 12 horas"></app-health-list>
+                <app-text-input [showErrors]="true" formControlName="otherInfo" label="Otra información importante en una emergencia"
+                    placeholder="Ej: Uso lentes de contacto, o escribe Ninguna" helperText="Cualquier dato que ayude a atenderte mejor. Si no tienes nada que agregar, escribe &quot;Ninguna&quot;."
+                    [errorMessages]="msgs.otherInfo" [maxlength]="500" [required]="true"></app-text-input>
+            </div>
+            }
+            <!-- Paso 4: Parafiscales -->
+            @if (currentStep === 3) {
             <div formGroupName="parafiscales">
                 <h2 class="step-title">Parafiscales</h2>
                 <p class="step-hint">Indica las entidades a las que estás afiliado. Puedes dejar en blanco las que no conozcas.</p>
@@ -104,8 +131,8 @@
             </div>
             }
 
-            <!-- Paso 4: Términos y autorización -->
-            @if (currentStep === 3) {
+            <!-- Paso 5: Términos y autorización -->
+            @if (currentStep === 4) {
             <div formGroupName="consent">
                 <h2 class="step-title">Términos y autorización</h2>
                 <p class="step-hint">Lee los documentos (se abren en una pestaña nueva) y acepta para poder enviar tu registro.</p>
@@ -127,7 +154,7 @@
                     <ion-checkbox formControlName="acceptDataPolicy" labelPlacement="end" justify="start" alignment="start">
                         <span class="consent-text">
                             Autorizo de manera previa, expresa e informada el tratamiento de mis datos personales, incluidos los
-                            datos sensibles que suministre (afiliaciones a seguridad social, fotografía), conforme a la
+                            datos sensibles que suministre (información de salud, afiliaciones a seguridad social, fotografía), conforme a la
                             <a href="/legal/privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos Personales</a>
                             y la Ley 1581 de 2012.
                         </span>

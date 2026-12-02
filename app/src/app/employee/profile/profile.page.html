@@ -189,6 +189,8 @@
                     </ion-card-content>
                 </ion-card>
 
+                <!-- Salud y emergencias (solo lectura) -->
+                <app-health-info-card [health]="health" [loading]="isLoadingHealth" emptyText="No tienes información de salud registrada"></app-health-info-card>
                 <!-- Active Contract Card -->
                 <ion-card class="relation-card">
                     <ion-card-header>

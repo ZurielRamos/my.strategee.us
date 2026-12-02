@@ -164,6 +164,8 @@
                     </ion-card-content>
                 </ion-card>
 
+                <!-- Salud y emergencias (admin: solo lectura) -->
+                <app-health-info-card [health]="health" [loading]="isLoadingHealth"></app-health-info-card>
                 <!-- Contact Info Change Logs Card (admin) -->
                 <ion-card class="info-card contact-logs-card">
                     <ion-card-header>

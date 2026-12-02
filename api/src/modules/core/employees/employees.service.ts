@@ -25,6 +25,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuditLog } from '@modules/core/audit/entities/audit-log.entity';
 import { EmployeeStatus } from './enums/employee-status.enum';
 import { EmergencyContact } from './entities/emergency-contact.entity';
+import { EmployeeHealth } from '@modules/core/health/entities/employee-health.entity';
 import { EmployeeParafiscales } from '@modules/core/parafiscales/entities/employee-parafiscales.entity';
 import { Role } from '@modules/iam/authorization/enums/role.enum';
 
@@ -502,7 +503,7 @@ export class EmployeesService {
     }
 
     /**
-     * Rechaza una solicitud pendiente eliminando el registro (y sus contactos y parafiscales).
+     * Rechaza una solicitud pendiente eliminando el registro (y sus contactos, salud y parafiscales).
      */
     async rejectRegistration(id: string): Promise<void> {
         const employee = await this.employeesRepository.findOne({ where: { id } });
@@ -515,6 +516,7 @@ export class EmployeesService {
         await this.dataSource.transaction(async (manager) => {
             await manager.delete(EmergencyContact, { employeeId: id });
             await manager.delete(EmployeeParafiscales, { employeeId: id });
+            await manager.delete(EmployeeHealth, { employeeId: id });
             await manager.delete(Employee, { id });
         });
     }

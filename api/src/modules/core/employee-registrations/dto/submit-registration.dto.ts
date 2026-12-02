@@ -18,6 +18,7 @@ import { Type } from 'class-transformer';
 import { DocumentType } from '@modules/core/employees/enums/document-type.enum';
 import { Gender } from '@modules/core/employees/enums/gender.enum';
 import { CreateEmergencyContactDto } from '@modules/core/employees/dto/create-emergency-contact.dto';
+import { SubmitHealthDto } from '@modules/core/health/dto/submit-health.dto';
 import { UpsertParafiscalesDto } from '@modules/core/parafiscales/dto/upsert-parafiscales.dto';
 
 export class SubmitRegistrationDto {
@@ -64,6 +65,12 @@ export class SubmitRegistrationDto {
     @ValidateNested({ each: true })
     @Type(() => CreateEmergencyContactDto)
     emergencyContacts: CreateEmergencyContactDto[];
+
+    // --- Salud (obligatoria; si no hay nada que reportar, "Ninguna")
+    @ApiProperty({ type: SubmitHealthDto })
+    @ValidateNested()
+    @Type(() => SubmitHealthDto)
+    health: SubmitHealthDto;
 
     // --- Parafiscales
     @ApiProperty({ type: UpsertParafiscalesDto })

@@ -6,6 +6,7 @@ import { RegistrationLink } from './entities/registration-link.entity';
 import { SubmitRegistrationDto } from './dto/submit-registration.dto';
 import { Employee } from '@modules/core/employees/entities/employee.entity';
 import { EmergencyContact } from '@modules/core/employees/entities/emergency-contact.entity';
+import { EmployeeHealth } from '@modules/core/health/entities/employee-health.entity';
 import { EmployeeParafiscales } from '@modules/core/parafiscales/entities/employee-parafiscales.entity';
 import { EmployeeStatus } from '@modules/core/employees/enums/employee-status.enum';
 
@@ -117,6 +118,18 @@ export class EmployeeRegistrationsService {
                 ),
             );
 
+            const clean = (items: { name: string; detail?: string }[]) =>
+                items.map((i) => ({ name: i.name.trim(), detail: i.detail?.trim() || null }));
+            await queryRunner.manager.save(
+                queryRunner.manager.create(EmployeeHealth, {
+                    employeeId: saved.id,
+                    bloodType: dto.health.bloodType,
+                    allergies: clean(dto.health.allergies),
+                    conditions: clean(dto.health.conditions),
+                    medications: clean(dto.health.medications),
+                    otherInfo: dto.health.otherInfo.trim(),
+                }),
+            );
             await queryRunner.manager.save(
                 queryRunner.manager.create(EmployeeParafiscales, {
                     employeeId: saved.id,

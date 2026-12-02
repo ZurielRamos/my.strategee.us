@@ -42,6 +42,9 @@ import { EmployeesService, ContactInfoLog } from '../../admin/employees/services
 import { MediaService } from '../../admin/media/services/media.service';
 import { EmergencyContactsService } from '../../shared/services/emergency-contacts.service';
 import { EmergencyContact } from '../../shared/models/emergency-contact.model';
+import { EmployeeHealthService } from '../../shared/services/employee-health.service';
+import { EmployeeHealth } from '../../shared/models/employee-health.model';
+import { HealthInfoCardComponent } from '../../shared/components/health-info-card/health-info-card.component';
 import { EditContactInfoModalComponent } from './components/edit-contact-info-modal/edit-contact-info-modal.component';
 import { AddEmergencyContactModalComponent } from './components/add-emergency-contact-modal/add-emergency-contact-modal.component';
 import { Attachment } from '../../admin/media/models/attachment.model';
@@ -61,6 +64,7 @@ import { getCompensationFrequencyLabel } from '../../admin/employees/models/comp
         FormsModule,
         IonContent,
         IonIcon,
+        HealthInfoCardComponent,
         IonSpinner,
         IonCard,
         IonCardHeader,
@@ -78,6 +82,8 @@ export class ProfilePage implements OnInit {
     showMemorandumsHistory = false;
 
     emergencyContacts: EmergencyContact[] = [];
+    health: EmployeeHealth | null = null;
+    isLoadingHealth = false;
     isLoadingContacts = false;
 
     contactInfoLogs: ContactInfoLog[] = [];
@@ -92,6 +98,7 @@ export class ProfilePage implements OnInit {
         private alertCtrl: AlertController,
         private loadingCtrl: LoadingController,
         private emergencyContactsService: EmergencyContactsService,
+        private employeeHealthService: EmployeeHealthService,
         private modalCtrl: ModalController,
     ) {
         addIcons({
@@ -117,6 +124,7 @@ export class ProfilePage implements OnInit {
     ngOnInit() {
         this.loadProfile();
         this.loadEmergencyContacts();
+        this.loadHealth();
     }
 
     loadProfile() {
@@ -394,6 +402,20 @@ export class ProfilePage implements OnInit {
     }
 
     // ── Emergency Contacts ────────────────────────────────────────────────────
+
+    loadHealth() {
+        this.isLoadingHealth = true;
+        this.employeeHealthService.getMine().subscribe({
+            next: (health) => {
+                this.health = health;
+                this.isLoadingHealth = false;
+            },
+            error: (err) => {
+                console.error('Error loading health info:', err);
+                this.isLoadingHealth = false;
+            },
+        });
+    }
 
     loadEmergencyContacts() {
         this.isLoadingContacts = true;

@@ -17,6 +17,7 @@ import {
 import { environment } from 'src/environments/environment';
 import { TextInputComponent } from '../../components/text-input/text-input.component';
 import { SimpleDateInputComponent } from '../../components/simple-date-input/simple-date-input.component';
+import { HealthListComponent } from './components/health-list/health-list.component';
 import { PhoneInputComponent } from '../../components/phone-input/phone-input.component';
 import { FormSelectComponent, SelectOption } from '../../components/form-select/form-select.component';
 import { ErrorMessages, strictEmailValidator } from '../../helpers/field-validation';
@@ -42,6 +43,7 @@ type PageState = 'loading' | 'invalid' | 'form' | 'success';
         SimpleDateInputComponent,
         PhoneInputComponent,
         FormSelectComponent,
+        HealthListComponent,
     ],
 })
 export class EmployeeRegistrationPage implements OnInit {
@@ -51,7 +53,7 @@ export class EmployeeRegistrationPage implements OnInit {
     readonly maxBirthYear = this.currentYear - 16;
 
     /** Mensajes de error en lenguaje claro para los campos de este formulario. */
-    readonly msgs: Record<'name' | 'documentNumber' | 'select' | 'address' | 'municipality' | 'neighborhood' | 'phone' | 'email' | 'relationship', ErrorMessages> = {
+    readonly msgs: Record<'name' | 'documentNumber' | 'select' | 'address' | 'municipality' | 'neighborhood' | 'phone' | 'email' | 'relationship' | 'bloodType' | 'allergy' | 'condition' | 'medication' | 'otherInfo', ErrorMessages> = {
         name: {
             required: 'Este dato es obligatorio. Escríbelo con letras (mínimo 2).',
             minlength: 'Es muy corto: escribe al menos 2 letras.',
@@ -75,10 +77,24 @@ export class EmployeeRegistrationPage implements OnInit {
             required: 'Escribe un correo electrónico. Es obligatorio.',
             email: 'El correo no es válido. Debe tener el formato nombre@empresa.com: texto, luego @, y un dominio con punto (por ejemplo .com).',
         },
+        bloodType: { required: 'Selecciona tu tipo de sangre. Si no lo conoces, elige "No lo sé".' },
+        allergy: {
+            required: 'Escribe tu alergia. Si no tienes ninguna, escribe "Ninguna".',
+            minlength: 'Escribe al menos 2 letras. Si no tienes ninguna, escribe "Ninguna".',
+        },
+        condition: {
+            required: 'Escribe tu condición médica. Si no tienes ninguna, escribe "Ninguna".',
+            minlength: 'Escribe al menos 2 letras. Si no tienes ninguna, escribe "Ninguna".',
+        },
+        medication: {
+            required: 'Escribe el medicamento. Si no tomas ninguno, escribe "Ninguna".',
+            minlength: 'Escribe al menos 2 letras. Si no tomas ninguno, escribe "Ninguna".',
+        },
+        otherInfo: { required: 'Este dato es obligatorio. Si no tienes nada que agregar, escribe "Ninguna".' },
         relationship: { required: 'Indica qué es esta persona para ti. Ejemplo: madre, hermano, esposa.' },
     };
 
-    readonly steps = ['Personal', 'Emergencia', 'Parafiscales', 'Términos'];
+    readonly steps = ['Personal', 'Emergencia', 'Salud', 'Parafiscales', 'Términos'];
     readonly legalVersion = LEGAL_VERSION;
     readonly maxContacts = 3;
 
@@ -133,6 +149,13 @@ export class EmployeeRegistrationPage implements OnInit {
                 corporateEmail: ['', [Validators.required, strictEmailValidator]],
             }),
             emergencyContacts: this.fb.array([this.newContact()]),
+            health: this.fb.group({
+                bloodType: ['', [Validators.required]],
+                allergies: this.fb.array([HealthListComponent.newItem(this.fb)]),
+                conditions: this.fb.array([HealthListComponent.newItem(this.fb)]),
+                medications: this.fb.array([HealthListComponent.newItem(this.fb)]),
+                otherInfo: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(500)]],
+            }),
             parafiscales: this.fb.group({
                 eps: [''],
                 arl: [''],
@@ -162,6 +185,10 @@ export class EmployeeRegistrationPage implements OnInit {
         return this.form.get('emergencyContacts') as FormArray;
     }
 
+    get allergies(): FormArray { return this.form.get(['health', 'allergies']) as FormArray; }
+    get conditions(): FormArray { return this.form.get(['health', 'conditions']) as FormArray; }
+    get medications(): FormArray { return this.form.get(['health', 'medications']) as FormArray; }
+
     contactGroup(i: number): FormGroup {
         return this.contacts.at(i) as FormGroup;
     }
@@ -189,6 +216,13 @@ export class EmployeeRegistrationPage implements OnInit {
             { value: 'PEP', label: 'Permiso Especial de Permanencia' },
         ];
     }
+    get bloodTypeOptions(): SelectOption[] {
+        return [
+            ...['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(t => ({ value: t, label: t })),
+            { value: 'NO_SABE', label: 'No lo sé' },
+        ];
+    }
+
     get genderOptions(): SelectOption[] {
         return GENDER_OPTIONS.map(g => ({ value: g.value, label: g.label }));
     }
@@ -198,7 +232,8 @@ export class EmployeeRegistrationPage implements OnInit {
         switch (step) {
             case 0: return this.form.get('personal')!;
             case 1: return this.contacts;
-            case 2: return this.form.get('parafiscales')!;
+            case 2: return this.form.get('health')!;
+            case 3: return this.form.get('parafiscales')!;
             default: return this.form.get('consent')!;
         }
     }
@@ -269,6 +304,10 @@ export class EmployeeRegistrationPage implements OnInit {
         (document.querySelector('ion-content.registration-content') as HTMLIonContentElement | null)?.scrollToTop(200);
     }
 
+    private healthItems(items: { name: string; detail: string }[]) {
+        return items.map(i => ({ name: i.name, ...(i.detail ? { detail: i.detail } : {}) }));
+    }
+
     // ---------------------------------------------------------------- envío
     submit() {
         if (this.isSubmitting) return;
@@ -293,6 +332,13 @@ export class EmployeeRegistrationPage implements OnInit {
                 phone: c.phone,
                 ...(c.email ? { email: c.email } : {}),
             })),
+            health: {
+                bloodType: value.health.bloodType,
+                allergies: this.healthItems(value.health.allergies),
+                conditions: this.healthItems(value.health.conditions),
+                medications: this.healthItems(value.health.medications),
+                otherInfo: value.health.otherInfo,
+            },
             parafiscales: {
                 eps: value.parafiscales.eps || null,
                 arl: value.parafiscales.arl || null,
