@@ -2,12 +2,12 @@ import { CanActivate, ExecutionContext, HttpException, HttpStatus, Injectable } 
 
 /**
  * Límite simple en memoria por IP para el registro público
- * (máx. 10 envíos por hora por IP).
+ * (máx. 100 envíos por hora por IP).
  */
 @Injectable()
 export class RegistrationRateLimitGuard implements CanActivate {
     private static readonly WINDOW_MS = 60 * 60 * 1000;
-    private static readonly MAX_REQUESTS = 10;
+    private static readonly MAX_REQUESTS = 100;
     private readonly hits = new Map<string, number[]>();
 
     canActivate(context: ExecutionContext): boolean {
