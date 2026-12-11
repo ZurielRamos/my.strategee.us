@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Position } from '../../organization/positions/models/position.model';
+import { PositionsService } from '../../organization/positions/services/positions.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
@@ -160,6 +162,7 @@ export class EmployeeDetailPage implements OnInit {
         private emergencyContactsService: EmergencyContactsService,
         private employeeHealthService: EmployeeHealthService,
         private parafiscalesService: ParafiscalesService,
+        private positionsService: PositionsService,
     ) {
         addIcons({
             arrowBackOutline,
@@ -912,33 +915,51 @@ export class EmployeeDetailPage implements OnInit {
 
     async approveRegistration() {
         if (!this.employee) return;
+        this.positionsService.getAll().subscribe({
+            next: (positions) => this.presentApproveAlert(positions),
+            error: () => this.presentApproveError('No se pudieron cargar los cargos')
+        });
+    }
+    private async presentApproveAlert(positions: Position[]) {
+        if (!this.employee) return;
+        const currentId = this.employee.position?.id;
         const alert = await this.alertCtrl.create({
             header: 'Aprobar registro',
-            message: `Se activará a ${this.fullName} y se le enviará el correo de bienvenida para configurar su contraseña.`,
+            message: `Selecciona el cargo de ${this.fullName}. Se le asignarán el límite de IDO y los beneficios del cargo, y se le enviará el correo de bienvenida para configurar su contraseña.`,
+            inputs: positions.map(p => ({
+                type: 'radio' as const,
+                label: p.name,
+                value: p.id,
+                checked: p.id === currentId
+            })),
             buttons: [
                 { text: 'Cancelar', role: 'cancel' },
                 {
                     text: 'Aprobar',
-                    handler: () => {
-                        this.employeesService.approveRegistration(this.employee!.id).subscribe({
+                    handler: (positionId: string | undefined) => {
+                        if (!positionId) return false;
+                        this.employeesService.approveRegistration(this.employee!.id, positionId).subscribe({
                             next: () => this.loadEmployee(),
-                            error: async (error) => {
+                            error: (error) => {
                                 const message = error.error?.message;
-                                const errorAlert = await this.alertCtrl.create({
-                                    header: 'No se pudo aprobar',
-                                    message: Array.isArray(message) ? message.join(', ') : (message || 'Error al aprobar la solicitud'),
-                                    buttons: ['Entendido']
-                                });
-                                await errorAlert.present();
+                                this.presentApproveError(Array.isArray(message) ? message.join(', ') : (message || 'Error al aprobar la solicitud'));
                             }
                         });
+                        return true;
                     }
                 }
             ]
         });
         await alert.present();
     }
-
+    private async presentApproveError(message: string) {
+        const errorAlert = await this.alertCtrl.create({
+            header: 'No se pudo aprobar',
+            message,
+            buttons: ['Entendido']
+        });
+        await errorAlert.present();
+    }
     async rejectRegistration() {
         if (!this.employee) return;
         const alert = await this.alertCtrl.create({

@@ -11,15 +11,18 @@ import { EmergencyContact } from './entities/emergency-contact.entity';
 import { AuditLog } from '@modules/core/audit/entities/audit-log.entity';
 import { IamModule } from '@modules/iam/iam.module';
 import { ContractsModule } from '@modules/core/contracts/contracts.module';
+import { BenefitsModule } from '@modules/core/benefits/benefits.module';
+import { Position } from '../../organization/positions/entities/position.entity';
 import { FinanceModule } from '@modules/finance/finance.module';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([Employee, EmployeeSettings, EmergencyContact, AuditLog]),
+        TypeOrmModule.forFeature([Employee, EmployeeSettings, EmergencyContact, AuditLog, Position]),
         HttpModule,
         IamModule,
         ContractsModule,
-        FinanceModule
+        FinanceModule,
+        BenefitsModule,
     ],
     controllers: [EmployeesController, EmergencyContactsController],
     providers: [EmployeesService, EmergencyContactsService],

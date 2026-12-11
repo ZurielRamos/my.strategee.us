@@ -81,8 +81,8 @@ export class EmployeesService {
     }
 
     /** Aprueba una solicitud de registro pendiente (envía el correo de bienvenida). */
-    approveRegistration(id: string): Observable<Employee> {
-        return this.http.post<Employee>(`${this.apiUrl}/${id}/approve`, {});
+    approveRegistration(id: string, positionId?: string): Observable<Employee> {
+        return this.http.post<Employee>(`${this.apiUrl}/${id}/approve`, positionId ? { positionId } : {});
     }
 
     /** Rechaza (elimina) una solicitud de registro pendiente. */

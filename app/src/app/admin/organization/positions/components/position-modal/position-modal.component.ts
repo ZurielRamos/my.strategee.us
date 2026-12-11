@@ -38,6 +38,13 @@ export class PositionModalComponent implements OnInit {
         { value: 'V', label: 'Clase V - Riesgo Máximo' }
     ];
 
+    /** Beneficios configurables (valores del enum BenefitType del backend). */
+    benefitTypes = [
+        { value: 'HOME OFFICE', label: 'Home Office' },
+        { value: 'SABADO REMOTO', label: 'Sábado remoto' },
+        { value: 'WORKCATION', label: 'Workcation' },
+        { value: 'SABADO DESCANSO IDO', label: 'Sábado de descanso IDO' }
+    ];
     constructor(
         private fb: FormBuilder,
         private modalCtrl: ModalController,
@@ -50,9 +57,16 @@ export class PositionModalComponent implements OnInit {
     }
 
     initForm() {
+        const quotas: Record<string, [string, any[]]> = {};
+        this.benefitTypes.forEach((b, i) => {
+            const current = this.position?.benefits?.find(x => x.benefitType === b.value);
+            quotas['b' + i] = [current ? String(current.monthlyQuota) : '0', [Validators.required, Validators.min(0), Validators.max(31)]];
+        });
         this.positionForm = this.fb.group({
             name: [this.position?.name || '', [Validators.required]],
-            riskLevel: [this.position?.riskLevel || '', [Validators.required]]
+            riskLevel: [this.position?.riskLevel || '', [Validators.required]],
+            idoLimit: [String(this.position?.idoLimit ?? 90), [Validators.required, Validators.min(0), Validators.max(99)]],
+            ...quotas
         });
     }
 
@@ -72,9 +86,18 @@ export class PositionModalComponent implements OnInit {
         if (this.positionForm.valid && !this.isSubmitting) {
             this.isSubmitting = true;
             
+            const value = this.positionForm.value;
+            const payload = {
+                name: value.name,
+                riskLevel: value.riskLevel,
+                idoLimit: Number(value.idoLimit),
+                benefits: this.benefitTypes
+                    .map((b, i) => ({ benefitType: b.value, monthlyQuota: Number(value['b' + i]) }))
+                    .filter(b => b.monthlyQuota > 0)
+            };
             const operation = this.mode === 'edit' && this.position?.id
-                ? this.positionsService.update(this.position.id, this.positionForm.value)
-                : this.positionsService.create(this.positionForm.value);
+                ? this.positionsService.update(this.position.id, payload)
+                : this.positionsService.create(payload);
             
             operation.subscribe({
                 next: async (response) => {

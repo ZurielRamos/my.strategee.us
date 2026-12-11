@@ -27,6 +27,8 @@ import { EmployeeStatus } from './enums/employee-status.enum';
 import { EmergencyContact } from './entities/emergency-contact.entity';
 import { EmployeeHealth } from '@modules/core/health/entities/employee-health.entity';
 import { EmployeeParafiscales } from '@modules/core/parafiscales/entities/employee-parafiscales.entity';
+import { Position } from '../../organization/positions/entities/position.entity';
+import { BenefitsService } from '@modules/core/benefits/benefits.service';
 import { Role } from '@modules/iam/authorization/enums/role.enum';
 
 @Injectable()
@@ -44,6 +46,9 @@ export class EmployeesService {
         private readonly contractsService: ContractsService,
         private readonly globalParametersService: GlobalParametersService,
         private readonly httpService: HttpService,
+        @InjectRepository(Position)
+        private readonly positionsRepository: Repository<Position>,
+        private readonly benefitsService: BenefitsService,
     ) { }
 
     /**
@@ -473,7 +478,7 @@ export class EmployeesService {
      * credenciales (rol EMPLOYEE) y envía el correo de bienvenida para configurar
      * la contraseña. Requiere correo corporativo (es el usuario de acceso).
      */
-    async approveRegistration(id: string): Promise<Employee> {
+    async approveRegistration(id: string, positionId?: string): Promise<Employee> {
         const employee = await this.findOne(id);
         if (employee.status !== EmployeeStatus.PENDING) {
             throw new BadRequestException('Este empleado no tiene una solicitud pendiente');
@@ -490,11 +495,31 @@ export class EmployeesService {
             throw new BadRequestException(`Completa antes de aprobar: ${missing.join(', ')}`);
         }
 
+        // El cargo definido al aprobar determina el límite de IDO y los beneficios
+        const effectivePositionId = positionId ?? employee.positionId;
+        if (!effectivePositionId) {
+            throw new BadRequestException('Selecciona el cargo del empleado antes de aprobar');
+        }
+        const position = await this.positionsRepository.findOne({ where: { id: effectivePositionId } });
+        if (!position) {
+            throw new NotFoundException(`Cargo con ID ${effectivePositionId} no encontrado`);
+        }
+
         // Activar primero para que las validaciones posteriores lo vean como empleado vigente
-        await this.employeesRepository.update({ id }, { status: EmployeeStatus.ACTIVE, isActive: true });
+        await this.employeesRepository.update({ id }, {
+            status: EmployeeStatus.ACTIVE,
+            isActive: true,
+            positionId: position.id,
+            idoLimit: position.idoLimit,
+        });
         try {
             // Crea el usuario y envía el correo de bienvenida (configurar contraseña)
             await this.createCredentials(id, { roles: [Role.EMPLOYEE] });
+            // Asigna los beneficios configurados para el cargo
+            for (const benefit of position.benefits ?? []) {
+                if (Number(benefit.monthlyQuota) <= 0) continue; // cupo 0 = no se asigna
+                await this.benefitsService.setAllocation(id, benefit.benefitType, Number(benefit.monthlyQuota));
+            }
         } catch (error) {
             await this.employeesRepository.update({ id }, { status: EmployeeStatus.PENDING, isActive: false });
             throw error;

@@ -9,3 +9,10 @@
     padding-bottom: 8px;
     border-bottom: 2px solid var(--app-border-light);
 }
+
+.field-hint {
+    font-size: 12px;
+    color: var(--app-text-secondary);
+    margin: -8px 0 16px 4px;
+    line-height: 1.4;
+}

@@ -26,6 +26,7 @@ import { AccessTokenGuard } from '@modules/iam/authentication/guards/access-toke
 import { RolesGuard } from '@modules/iam/authorization/guards/roles.guard';
 import { Roles } from '@modules/iam/authorization/decorators/roles.decorator';
 import { Role } from '@modules/iam/authorization/enums/role.enum';
+import { ApproveRegistrationDto } from './dto/approve-registration.dto';
 import { EmployeeStatus } from './enums/employee-status.enum';
 import { ResponseEmployeeDto } from './dto/response-empoyee.dto';
 import { JwtPayload } from '@modules/iam/authentication/interfaces/jwt-payload.interface';
@@ -194,7 +195,7 @@ export class EmployeesController {
     }
 
     @Patch('my-contact-info')
-    @Roles(Role.EMPLOYEE)
+    @Roles(Role.EMPLOYEE, Role.ADMIN, Role.HR_MANAGER)
     @ApiOperation({ summary: 'Actualizar datos de contacto propios (dirección, teléfono, email personal)' })
     @ApiResponse({ status: 200, description: 'Datos de contacto actualizados exitosamente' })
     updateMyContactInfo(
@@ -206,7 +207,7 @@ export class EmployeesController {
     }
 
     @Get('my-contact-info/logs')
-    @Roles(Role.EMPLOYEE)
+    @Roles(Role.EMPLOYEE, Role.ADMIN, Role.HR_MANAGER)
     @ApiOperation({ summary: 'Ver historial de cambios de datos de contacto propios' })
     @ApiResponse({ status: 200, description: 'Historial de cambios' })
     getMyContactInfoLogs(@ActiveUser() user: JwtPayload) {
@@ -263,8 +264,11 @@ export class EmployeesController {
     @Roles(Role.ADMIN, Role.HR_MANAGER)
     @HttpCode(HttpStatus.OK)
     @ApiOperation({ summary: 'Aprobar solicitud de registro: activa al empleado y envía el correo de bienvenida' })
-    approveRegistration(@Param('id', ParseUUIDPipe) id: string) {
-        return this.employeesService.approveRegistration(id);
+    approveRegistration(
+        @Param('id', ParseUUIDPipe) id: string,
+        @Body() dto: ApproveRegistrationDto,
+    ) {
+        return this.employeesService.approveRegistration(id, dto?.positionId);
     }
 
     @Post(':id/reject')

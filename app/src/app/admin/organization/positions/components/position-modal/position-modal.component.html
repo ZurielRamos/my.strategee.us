@@ -30,6 +30,34 @@
             placeholder="Seleccione el nivel de riesgo"
             [required]="true">
         </app-form-select>
+
+        <!-- Configuración IDO -->
+        <h4 class="section-title">Límite de IDO</h4>
+        <app-text-input
+            formControlName="idoLimit"
+            label="Límite de IDO (%)"
+            placeholder="Ej: 90"
+            [digitsOnly]="true"
+            [selectOnFocus]="true"
+            [maxlength]="2"
+            [required]="true">
+        </app-text-input>
+        <p class="field-hint">Se asigna al empleado cuando se aprueba su registro con este cargo.</p>
+
+        <!-- Beneficios -->
+        <h4 class="section-title">Beneficios</h4>
+        <p class="field-hint">Días disponibles por mes. Use 0 para no asignar el beneficio.</p>
+        @for (benefit of benefitTypes; track benefit.value; let i = $index) {
+        <app-text-input
+            [formControlName]="'b' + i"
+            [label]="benefit.label"
+            placeholder="0"
+            type="number"
+            [min]="0"
+            [max]="31"
+            [required]="true">
+        </app-text-input>
+        }
     </form>
     
 </app-base-modal>
