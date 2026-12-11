@@ -1,0 +1,62 @@
+<app-base-modal
+    [title]="title"
+    subtitle="Se guarda en Recapmeeting y se refleja en ambas plataformas"
+    confirmText="Guardar"
+    [confirmDisabled]="!canSave"
+    [loading]="isSubmitting"
+    (modalDismiss)="onDismiss()"
+    (modalConfirm)="onConfirm()">
+
+    <form [formGroup]="form">
+        <h4 class="section-title">Información General</h4>
+
+        <app-text-input
+            formControlName="name"
+            label="Nombre del Cliente"
+            placeholder="Ej: Acme S.A.S."
+            [maxlength]="100"
+            [required]="true">
+        </app-text-input>
+
+        <app-textarea-input
+            formControlName="description"
+            label="Descripción"
+            placeholder="Ej: Cliente del sector retail"
+            [rows]="3"
+            [maxlength]="300"
+            [showCharCounter]="true"
+            [required]="true">
+        </app-textarea-input>
+
+        <h4 class="section-title">Logo</h4>
+
+        <div class="logo-picker">
+            <div class="logo-preview">
+                @if (logoPreview) {
+                <img [src]="logoPreview" alt="Logo del cliente">
+                } @else {
+                <span>Sin logo</span>
+                }
+            </div>
+            <div class="logo-actions">
+                <label class="file-button">
+                    {{ logoPreview ? 'Cambiar imagen' : 'Seleccionar imagen' }}
+                    <input type="file" accept="image/png,image/jpeg,image/gif" (change)="onLogoSelected($event)">
+                </label>
+                <small>JPG, PNG o GIF de hasta 10 MB{{ mode === 'create' ? '. Es obligatorio.' : '.' }}</small>
+                @if (logoError) {
+                <small class="error">{{ logoError }}</small>
+                }
+            </div>
+        </div>
+
+        @if (mode === 'edit') {
+        <h4 class="section-title">Estado</h4>
+        <div class="status-row">
+            <span>Cliente activo</span>
+            <ion-toggle formControlName="isActive"></ion-toggle>
+        </div>
+        <small class="hint">Un cliente inactivo no aparece al crear actas ni proyectos.</small>
+        }
+    </form>
+</app-base-modal>

@@ -14,3 +14,5 @@ export interface EmployeeHealth {
     medications: HealthItem[];
     otherInfo: string;
 }
+
+export type UpdateHealthPayload = Pick<EmployeeHealth, 'bloodType' | 'allergies' | 'conditions' | 'medications' | 'otherInfo'>;

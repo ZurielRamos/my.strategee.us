@@ -1,0 +1,54 @@
+<app-base-modal
+    title="Salud y emergencias"
+    subtitle="Esta información se usa para atenderte en una emergencia"
+    confirmText="Guardar Cambios"
+    [confirmDisabled]="form.invalid"
+    [loading]="isSubmitting"
+    (modalDismiss)="onDismiss()"
+    (modalConfirm)="onConfirm()">
+    <form [formGroup]="form">
+        <app-form-select
+            formControlName="bloodType"
+            label="Tipo de sangre"
+            [options]="bloodTypeOptions"
+            [required]="true">
+        </app-form-select>
+
+        <app-textarea-input
+            formControlName="allergies"
+            label="Alergias"
+            placeholder="Una por línea. Ej: Penicilina - Urticaria"
+            helperText="Una por línea, con la reacción opcional después de ' - '. Escribe «Ninguna» si no tienes."
+            [rows]="3"
+            [required]="true">
+        </app-textarea-input>
+
+        <app-textarea-input
+            formControlName="conditions"
+            label="Condiciones médicas relevantes"
+            placeholder="Una por línea. Ej: Asma"
+            helperText="Escribe «Ninguna» si no tienes."
+            [rows]="3"
+            [required]="true">
+        </app-textarea-input>
+
+        <app-textarea-input
+            formControlName="medications"
+            label="Medicamentos de uso permanente"
+            placeholder="Uno por línea. Ej: Losartán - 50 mg diarios"
+            helperText="Uno por línea, con la dosis opcional después de ' - '. Escribe «Ninguna» si no tomas."
+            [rows]="3"
+            [required]="true">
+        </app-textarea-input>
+
+        <app-textarea-input
+            formControlName="otherInfo"
+            label="Otra información importante"
+            placeholder="Ej: Usa lentes de contacto"
+            helperText="Escribe «Ninguna» si no aplica."
+            [rows]="3"
+            [maxlength]="500"
+            [required]="true">
+        </app-textarea-input>
+    </form>
+</app-base-modal>

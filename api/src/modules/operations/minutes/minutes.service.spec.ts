@@ -12,7 +12,10 @@ describe('MinutesService', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         global.fetch = fetchMock as any;
-        service = new MinutesService(config as any, { emit: jest.fn() } as any);
+        // Copia local aún no importada: las lecturas van a recapmeeting (lo que prueba este archivo).
+        const minutesSync = { isInitialized: jest.fn(async () => false), refresh: jest.fn(), removeLocal: jest.fn(), applyCommitmentState: jest.fn(async () => undefined) };
+        const store = { catalogsReady: jest.fn(async () => false) };
+        service = new MinutesService(config as any, { emit: jest.fn() } as any, store as any, minutesSync as any);
     });
 
     it('firma la petición con la API key y el correo del usuario', async () => {
@@ -68,7 +71,8 @@ describe('MinutesService', () => {
     });
 
     it('falla sin llamar a recapmeeting si no hay API key', async () => {
-        const unconfigured = new MinutesService({ get: () => undefined } as any, { emit: jest.fn() } as any);
+        const unconfigured = new MinutesService({ get: () => undefined } as any, { emit: jest.fn() } as any,
+            { catalogsReady: async () => false } as any, { isInitialized: async () => false } as any);
         await expect(unconfigured.clients('v@strategee.us')).rejects.toBeInstanceOf(ServiceUnavailableException);
         expect(fetchMock).not.toHaveBeenCalled();
     });

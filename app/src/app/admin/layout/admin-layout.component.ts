@@ -18,7 +18,8 @@ import {
     documentTextOutline, documentTextSharp,
     settingsOutline, settingsSharp,
     notificationsOutline, notificationsSharp,
-    schoolOutline, schoolSharp
+    schoolOutline, schoolSharp,
+    briefcaseOutline, briefcaseSharp
 } from 'ionicons/icons';
 import { UserProfileComponent } from '../../shared/components/user-profile/user-profile.component';
 import { AdminRequestsService } from '../requests/services/admin-requests.service';
@@ -46,6 +47,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
         { title: 'Dashboard', url: '/admin/dashboard', icon: 'grid' },
         { title: 'Organización', url: '/admin/organization', icon: 'business' },
         { title: 'Personal', url: '/admin/employees', icon: 'people' },
+        { title: 'Operación', url: '/admin/operation', icon: 'briefcase' },
         { title: 'Solicitudes', url: '/admin/requests', icon: 'document-text', badge: 0 },
         { title: 'Finanzas', url: '/admin/finance', icon: 'cash' },
         { title: 'Capacitaciones', url: '/admin/trainings', icon: 'school' },
@@ -68,7 +70,8 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
             documentTextOutline, documentTextSharp,
             settingsOutline, settingsSharp,
             notificationsOutline, notificationsSharp,
-            schoolOutline, schoolSharp
+            schoolOutline, schoolSharp,
+            briefcaseOutline, briefcaseSharp
         });
     }
 

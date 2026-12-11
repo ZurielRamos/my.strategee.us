@@ -1,0 +1,54 @@
+.client-link {
+    color: var(--app-text-primary);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; }
+}
+
+.facts {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+
+    div {
+        background: var(--app-card-bg);
+        border-radius: 16px;
+        box-shadow: 0 2px 8px var(--app-shadow);
+        padding: 14px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 140px;
+
+        &.copies { flex: 1; min-width: 240px; }
+
+        span {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            color: var(--app-text-secondary);
+        }
+
+        strong {
+            font-size: 18px;
+            color: var(--app-text-primary);
+            word-break: break-word;
+        }
+
+        &.copies strong { font-size: 14px; font-weight: 500; }
+    }
+}
+
+.members-list .member.muted .member-info {
+    opacity: 0.6;
+}
+
+.badge {
+    &.creator { background: rgba(56, 128, 255, 0.12); color: #2a5fc9; }
+    &.type-collaborator { background: var(--app-border-light); color: var(--app-text-secondary); }
+    &.type-external { background: rgba(156, 39, 176, 0.12); color: #7b1fa2; }
+    &.type-other { background: rgba(235, 68, 90, 0.12); color: #c0263b; }
+}

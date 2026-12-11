@@ -4,11 +4,10 @@
     <div class="page-container">
         <div class="page-title-section">
             <h1>Crear Acta</h1>
-            <p>Nueva acta vinculada al evento</p>
+            <p>{{ standalone ? 'Se guarda en Recapmeeting y se refleja en ambas plataformas' : 'Nueva acta vinculada al evento' }}</p>
         </div>
-
         <!-- Event summary -->
-        <div class="event-summary-card">
+        <div class="event-summary-card" *ngIf="!standalone">
             <div class="event-summary-icon">
                 <ion-icon name="calendar-outline"></ion-icon>
             </div>

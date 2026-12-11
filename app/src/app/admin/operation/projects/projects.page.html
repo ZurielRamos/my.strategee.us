@@ -1,0 +1,83 @@
+<app-page-header
+    [showSearch]="true"
+    [useCustomSearch]="true"
+    (searchChange)="onSearchChange($event)"
+></app-page-header>
+
+<ion-content [fullscreen]="true" class="clients-content">
+    <div class="page-container">
+        <div class="page-title-section">
+            <div class="title-text">
+                <h1>Proyectos</h1>
+                <p>Son los mismos proyectos de Recapmeeting: lo que cambies aquí se ve allá y al revés.</p>
+            </div>
+            <div class="title-controls">
+                <ion-button fill="outline" class="sync-button" (click)="syncNow()" [disabled]="isSyncing">
+                    <ion-icon slot="start" name="sync-outline"></ion-icon>
+                    {{ isSyncing ? 'Sincronizando...' : 'Sincronizar' }}
+                </ion-button>
+                <ion-button (click)="openCreate()" class="add-button">
+                    <ion-icon slot="start" name="add-outline"></ion-icon>
+                    Nuevo Proyecto
+                </ion-button>
+            </div>
+        </div>
+
+        <div class="filters">
+            <ion-segment [value]="status" (ionChange)="onStatusChange($event.detail.value)" class="status-filter">
+                <ion-segment-button value="all"><ion-label>Todos</ion-label></ion-segment-button>
+                <ion-segment-button value="active"><ion-label>Activos</ion-label></ion-segment-button>
+                <ion-segment-button value="inactive"><ion-label>Inactivos</ion-label></ion-segment-button>
+            </ion-segment>
+            <select class="client-filter" [(ngModel)]="clientId" (ngModelChange)="onClientChange()" aria-label="Filtrar por cliente">
+                <option value="">Todos los clientes</option>
+                @for (client of clients; track client.id) {
+                <option [value]="client.id">{{ client.name }}</option>
+                }
+            </select>
+        </div>
+
+        @if (initialSync) {
+        <div class="sync-banner">
+            <ion-spinner name="crescent"></ion-spinner>
+            <span>Sincronizando con Recapmeeting por primera vez. La lista se completa sola en unos segundos.</span>
+        </div>
+        }
+
+        @if (isLoading && projects.length === 0) {
+        <div class="loading-container"><ion-spinner name="crescent"></ion-spinner></div>
+        }
+
+        @if (projects.length > 0) {
+        <div class="clients-grid">
+            @for (project of projects; track project.id) {
+            <app-project-card [project]="project" (cardClick)="openDetail($event)"></app-project-card>
+            }
+        </div>
+        @if (hasMore) {
+        <div class="load-more">
+            <ion-button fill="clear" (click)="loadMore()" [disabled]="isLoading">
+                {{ isLoading ? 'Cargando...' : 'Cargar más (' + projects.length + ' de ' + total + ')' }}
+            </ion-button>
+        </div>
+        }
+        }
+
+        @if (!isLoading && !initialSync && projects.length === 0) {
+        <div class="empty-state">
+            <ion-icon name="folder-open-outline"></ion-icon>
+            @if (hasFilters) {
+            <h2>No se encontraron resultados</h2>
+            <p>No hay proyectos que coincidan con el filtro actual</p>
+            } @else {
+            <h2>No hay proyectos registrados</h2>
+            <p>Crea el primero o sincroniza para traer los de Recapmeeting</p>
+            <ion-button (click)="openCreate()">
+                <ion-icon slot="start" name="add-outline"></ion-icon>
+                Crear Proyecto
+            </ion-button>
+            }
+        </div>
+        }
+    </div>
+</ion-content>

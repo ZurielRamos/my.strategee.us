@@ -46,6 +46,13 @@ export class CreateMinutePage implements OnInit {
     form!: FormGroup;
     isSubmitting = false;
     backUrl = '/employee/calendar';
+    /**
+     * Sin evento de calendario (panel de administración): las fechas se escriben a mano y el acta no se
+     * vincula a ningún evento. Se activa con `data: { standalone: true }` en la ruta.
+     */
+    standalone = false;
+    /** Si se define en la ruta, al guardar se abre el detalle del acta en `${detailBase}/${id}`. */
+    private detailBase: string | null = null;
 
     clients: MinuteClient[] = [];
     projects: MinuteProject[] = [];
@@ -78,8 +85,13 @@ export class CreateMinutePage implements OnInit {
     ) {
         addIcons({ calendarOutline, closeCircle, personOutline, businessOutline, folderOutline, addOutline, trashOutline, documentOutline, cloudUploadOutline, checkmarkCircle, imageOutline });
 
-        // Recuperar evento de sessionStorage
-        const stored = sessionStorage.getItem('create-minute-event');
+        const data = this.route.snapshot.data;
+        this.standalone = data['standalone'] === true;
+        this.detailBase = data['detailBase'] ?? null;
+        if (data['backUrl']) this.backUrl = data['backUrl'];
+
+        // Recuperar evento de sessionStorage (no aplica sin evento)
+        const stored = this.standalone ? null : sessionStorage.getItem('create-minute-event');
         if (stored) {
             try {
                 this.event = JSON.parse(stored);
@@ -89,7 +101,7 @@ export class CreateMinutePage implements OnInit {
 
     ngOnInit() {
         // Back URL desde query params
-        const eventId = this.route.snapshot.queryParamMap.get('eventId');
+        const eventId = this.standalone ? null : this.route.snapshot.queryParamMap.get('eventId');
         if (eventId) {
             this.backUrl = '/employee/calendar';
 
@@ -400,7 +412,7 @@ export class CreateMinutePage implements OnInit {
     }
 
     async onSubmit(state: number = 0) {
-        if (!this.isFormValid || this.isSubmitting || !this.event) return;
+        if (!this.isFormValid || this.isSubmitting || (!this.event && !this.standalone)) return;
         this.isSubmitting = true;
 
         const loading = await this.loadingCtrl.create({
@@ -440,7 +452,7 @@ export class CreateMinutePage implements OnInit {
                 .toPromise();
 
             const minuteId = result?.Contac?.id || result?.id || result?.contac_id;
-            console.log('[CreateMinute] Acta creada, minuteId:', minuteId, 'eventId:', this.event.id);
+            console.log('[CreateMinute] Acta creada, minuteId:', minuteId, 'eventId:', this.event?.id);
 
             if (minuteId && hasAttachments) {
                 await this.uploadAttachmentsToMinute(String(minuteId));
@@ -458,12 +470,19 @@ export class CreateMinutePage implements OnInit {
                 } catch (err) {
                     console.error('[CreateMinute] Error al vincular:', err);
                 }
-            } else {
+            } else if (!this.standalone) {
                 console.warn('[CreateMinute] No se pudo vincular. minuteId:', minuteId, 'event:', this.event);
             }
-
-            await this.toastService.show(state === 1 ? 'Borrador guardado y vinculado' : 'Acta creada y vinculada exitosamente');
-            this.router.navigateByUrl(this.backUrl);
+            if (this.standalone) {
+                await this.toastService.show(state === 1 ? 'Borrador guardado' : 'Acta creada exitosamente');
+            } else {
+                await this.toastService.show(state === 1 ? 'Borrador guardado y vinculado' : 'Acta creada y vinculada exitosamente');
+            }
+            if (this.detailBase && minuteId) {
+                this.router.navigate([this.detailBase, String(minuteId)]);
+            } else {
+                this.router.navigateByUrl(this.backUrl);
+            }
         } catch (error: any) {
             await this.toastService.show(error?.error?.message || 'Error al crear el acta');
         } finally {

@@ -1,0 +1,19 @@
+<ion-card class="client-card" [class.inactive]="!project.isActive" (click)="cardClick.emit(project)">
+    <ion-card-content>
+        <div class="client-logo">
+            @if (project.logoUrl) {
+            <img [src]="project.logoUrl" [alt]="project.name" loading="lazy">
+            } @else {
+            <span>{{ initial }}</span>
+            }
+        </div>
+        <div class="client-info">
+            <h3>{{ project.name }}</h3>
+            <p class="client-name">{{ project.client.name }}</p>
+            <p>{{ project.minutesCount }} {{ project.minutesCount === 1 ? 'acta' : 'actas' }}</p>
+            @if (!project.isActive) {
+            <span class="badge-inactive">Inactivo</span>
+            }
+        </div>
+    </ion-card-content>
+</ion-card>

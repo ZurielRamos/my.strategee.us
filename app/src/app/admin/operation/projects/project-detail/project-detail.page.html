@@ -1,0 +1,115 @@
+<app-page-header [showSearch]="false" backUrl="/admin/operation/projects"></app-page-header>
+
+<ion-content [fullscreen]="true" class="client-detail-content">
+    <div class="page-container">
+        @if (isLoading && !project) {
+        <div class="loading-container"><ion-spinner name="crescent"></ion-spinner></div>
+        }
+
+        @if (notFound) {
+        <div class="empty-state">
+            <h2>Proyecto no encontrado</h2>
+            <p>Puede que se haya eliminado en Recapmeeting.</p>
+        </div>
+        }
+
+        @if (project) {
+        <section class="client-header">
+            <div class="client-logo">
+                @if (project.logoUrl) {
+                <img [src]="project.logoUrl" [alt]="project.name">
+                } @else {
+                <span>{{ project.name.charAt(0).toUpperCase() }}</span>
+                }
+            </div>
+            <div class="client-text">
+                <h1>{{ project.name }}</h1>
+                <p>
+                    <a class="client-link" [routerLink]="['/admin/operation/clients', project.client.id]">{{ project.client.name }}</a>
+                    · {{ project.description }}
+                </p>
+                @if (!project.isActive) {
+                <span class="badge inactive">Inactivo</span>
+                }
+            </div>
+            <ion-button fill="outline" class="edit-button" (click)="openEdit()">
+                <ion-icon slot="start" name="create-outline"></ion-icon>
+                Editar
+            </ion-button>
+        </section>
+
+        <section class="facts">
+            <div><span>Actas</span><strong>{{ project.minutesCount }}</strong></div>
+            <div><span>Número inicial</span><strong>{{ project.startNumber }}</strong></div>
+            <div class="copies">
+                <span>Copias al correo</span>
+                <strong>{{ copies.length > 0 ? copies.join(', ') : 'Ninguna' }}</strong>
+            </div>
+        </section>
+
+        <section class="members-section">
+            <div class="members-title">
+                <div>
+                    <h2>Miembros</h2>
+                    <p>Usuarios con permiso para ver las actas del proyecto.</p>
+                </div>
+                <ion-button class="add-button" (click)="openAddMembers()">
+                    <ion-icon slot="start" name="person-add-outline"></ion-icon>
+                    Agregar miembros
+                </ion-button>
+            </div>
+
+            @if (initialSync) {
+            <div class="sync-banner">
+                <ion-spinner name="crescent"></ion-spinner>
+                <span>Sincronizando con Recapmeeting por primera vez. Los miembros aparecen solos en unos segundos.</span>
+            </div>
+            }
+
+            @if (isLoading) {
+            <div class="loading-container small"><ion-spinner name="crescent"></ion-spinner></div>
+            } @else if (members.length === 0 && !initialSync) {
+            <div class="empty-state small">
+                <ion-icon name="people-outline"></ion-icon>
+                <h3>Este proyecto aún no tiene miembros</h3>
+                <p>Agrega a quienes deben ver sus actas.</p>
+            </div>
+            } @else {
+            <ul class="members-list">
+                @for (member of members; track member.id) {
+                <li class="member" [class.muted]="!member.isActive">
+                    <div class="member-avatar">
+                        @if (member.photoUrl) {
+                        <img [src]="member.photoUrl" [alt]="member.name || member.email">
+                        } @else {
+                        <span>{{ initial(member) }}</span>
+                        }
+                    </div>
+                    <div class="member-info">
+                        <strong>{{ member.name || member.email }}</strong>
+                        @if (member.name) { <span class="email">{{ member.email }}</span> }
+                    </div>
+                    @if (member.isCreator) {
+                    <span class="badge creator">Creador</span>
+                    }
+                    <span class="badge" [class]="'badge type-' + member.type">{{ typeLabels[member.type] }}</span>
+                    @if (!member.isActive && member.type !== 'other') {
+                    <span class="badge disabled">Deshabilitado</span>
+                    }
+                    <ion-button
+                        fill="clear"
+                        color="danger"
+                        class="remove-button"
+                        [disabled]="removingId === member.id || member.isCreator"
+                        (click)="confirmRemove(member)"
+                        [attr.aria-label]="member.isCreator ? 'El creador no se puede quitar' : 'Quitar acceso'">
+                        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                    </ion-button>
+                </li>
+                }
+            </ul>
+            }
+        </section>
+        }
+    </div>
+</ion-content>

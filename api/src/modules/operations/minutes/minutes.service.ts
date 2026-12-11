@@ -8,6 +8,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { SaveMinuteDto } from './dto/save-minute.dto';
+import { AdminMinutesQuery, MinuteViewer, MinutesStoreService } from './minutes-store.service';
+import { MinutesSyncService } from './minutes-sync.service';
 
 /** Publicar envía los correos del acta desde recapmeeting y puede tardar varios minutos. */
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -57,6 +59,8 @@ export class MinutesService {
     constructor(
         private readonly configService: ConfigService,
         private readonly eventEmitter: EventEmitter2,
+        private readonly store: MinutesStoreService,
+        private readonly minutesSync: MinutesSyncService,
     ) { }
 
     private get baseUrl(): string {
@@ -65,12 +69,19 @@ export class MinutesService {
 
     // --- Catálogos ---
 
-    clients(email: string) {
+    /** Desde la copia local de clientes y proyectos cuando ya está importada; antes, desde recapmeeting. */
+    async clients(email: string) {
+        if (await this.store.catalogsReady()) return this.store.clientsCatalog();
         return this.call<RecapRecord[]>('ms_clients', email);
     }
 
-    projects(email: string, clientId?: string) {
+    async projects(email: string, clientId?: string) {
+        if (await this.store.catalogsReady()) return this.store.projectsCatalog(clientId);
         return this.call<RecapRecord[]>('ms_projects', email, { client_id: clientId });
+    }
+
+    adminList(viewer: MinuteViewer, query: AdminMinutesQuery) {
+        return this.store.adminList(viewer, query);
     }
 
     teamUsers(email: string, clientId?: string) {
@@ -79,35 +90,68 @@ export class MinutesService {
 
     // --- Actas ---
 
-    list(email: string, page = 1, clientId?: string, projectId?: string) {
-        return this.call<RecapRecord[]>('ms_list_minutes', email, { page, client_id: clientId, project_id: projectId });
+    /**
+     * Desde la copia local una vez importada; mientras tanto (primer arranque) se pregunta a recapmeeting,
+     * para no mostrar un listado incompleto.
+     */
+    async list(viewer: MinuteViewer, page = 1, clientId?: string, projectId?: string) {
+        if (await this.localReady()) {
+            return this.store.list(viewer, page, clientId, projectId);
+        }
+        return this.call<RecapRecord[]>('ms_list_minutes', viewer.email, { page, client_id: clientId, project_id: projectId });
     }
 
-    detail(email: string, minuteId: string) {
-        return this.call<RecapRecord>('ms_view_minute', email, { minute_id: minuteId });
+    async detail(viewer: MinuteViewer, minuteId: string) {
+        if (await this.localReady()) {
+            return this.store.detail(viewer, minuteId);
+        }
+        return this.call<RecapRecord>('ms_view_minute', viewer.email, { minute_id: minuteId });
+    }
+
+    /** Las reglas por proyecto necesitan las actas y los miembros de proyectos ya importados. */
+    private async localReady(): Promise<boolean> {
+        return (await this.minutesSync.isInitialized()) && (await this.store.catalogsReady());
     }
 
     /** Crea (sin minuteId) o actualiza un borrador. state 0 publica el acta. */
     async save(email: string, dto: SaveMinuteDto, minuteId?: string) {
         const { team_id: _ignored, ...fields } = dto;
         const result = await this.call<RecapRecord>('ms_save_minute', email, { ...fields, minute_id: minuteId }, SAVE_TIMEOUT_MS);
+        await this.refreshLocal(result?.id ?? minuteId);
         if (dto.state === 0) {
             this.eventEmitter.emit(MINUTE_PUBLISHED_EVENT, { minuteId: result?.id });
         }
         return result;
     }
 
-    discard(email: string, minuteId: string) {
-        return this.call<RecapRecord>('ms_discard_minute', email, { minute_id: minuteId });
+    async discard(email: string, minuteId: string) {
+        const result = await this.call<RecapRecord>('ms_discard_minute', email, { minute_id: minuteId });
+        await this.minutesSync.removeLocal(minuteId);
+        return result;
     }
 
-    upload(email: string, minuteId: string, type: 'image' | 'document', file: Express.Multer.File) {
+    async upload(email: string, minuteId: string, type: 'image' | 'document', file: Express.Multer.File) {
         const form = new FormData();
         form.set('user_email', email);
         form.set('minute_id', minuteId);
         form.set('type', type);
         form.set('file', new Blob([new Uint8Array(file.buffer)], { type: file.mimetype }), file.originalname);
-        return this.request<RecapRecord>('ms_upload_file', form, SAVE_TIMEOUT_MS);
+        const result = await this.request<RecapRecord>('ms_upload_file', form, SAVE_TIMEOUT_MS);
+        await this.refreshLocal(minuteId);
+        return result;
+    }
+
+    /**
+     * Copia a la base local el acta que se acaba de guardar en recapmeeting. Si falla, el cambio ya está
+     * en recapmeeting y llegará con la siguiente sincronización: no se devuelve error al usuario.
+     */
+    private async refreshLocal(minuteId?: string) {
+        if (!minuteId) return;
+        try {
+            await this.minutesSync.refresh([minuteId]);
+        } catch (error) {
+            this.logger.warn(`No se pudo copiar el acta ${minuteId} a la base local: ${error}`);
+        }
     }
 
     // --- Compromisos (tareas) ---
@@ -118,10 +162,13 @@ export class MinutesService {
     }
 
     /** Marca un compromiso como terminado o pendiente, en nombre de su responsable. */
-    setCommitmentState(email: string, commitmentId: string, done: boolean) {
-        return this.call<{ id: string; state: string; finished_date: string | null; modified: string }>(
+    async setCommitmentState(email: string, commitmentId: string, done: boolean) {
+        const result = await this.call<{ id: string; state: string; finished_date: string | null; modified: string }>(
             'ms_set_commitment_state', email, { commitment_id: commitmentId, done: done ? 1 : 0 },
         );
+        await this.minutesSync.applyCommitmentState(commitmentId, result).catch((error) =>
+            this.logger.warn(`No se pudo actualizar el compromiso ${commitmentId} en la base local: ${error}`));
+        return result;
     }
 
     private call<T>(endpoint: string, email: string | null, params: Record<string, unknown> = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {

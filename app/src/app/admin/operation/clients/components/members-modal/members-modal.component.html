@@ -1,0 +1,25 @@
+<app-base-modal
+    title="Agregar miembros"
+    [subtitle]="clientName"
+    confirmText="Invitar"
+    [confirmDisabled]="!canSave"
+    [loading]="isSubmitting"
+    (modalDismiss)="onDismiss()"
+    (modalConfirm)="onConfirm()">
+
+    <h4 class="section-title">Correos</h4>
+
+    <textarea
+        class="emails-input"
+        rows="6"
+        [(ngModel)]="text"
+        placeholder="persona@cliente.com&#10;otra.persona@cliente.com"
+        aria-label="Correos de los miembros"></textarea>
+
+    <small class="hint" [class.error]="emails.length > 0 && !canSave">{{ hint }}</small>
+
+    <p class="note">
+        Cada persona recibe un correo para activar su cuenta y queda como asistente externo de este cliente.
+        Si un correo ya está registrado en Recapmeeting, no se agrega a nadie.
+    </p>
+</app-base-modal>

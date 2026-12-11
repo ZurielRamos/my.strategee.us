@@ -1,0 +1,18 @@
+<ion-card class="client-card" [class.inactive]="!client.isActive" (click)="onCardClick()">
+    <ion-card-content>
+        <div class="client-logo">
+            @if (client.logoUrl) {
+            <img [src]="client.logoUrl" [alt]="client.name" loading="lazy">
+            } @else {
+            <span>{{ initial }}</span>
+            }
+        </div>
+        <div class="client-info">
+            <h3>{{ client.name }}</h3>
+            <p>{{ client.description }}</p>
+            @if (!client.isActive) {
+            <span class="badge-inactive">Inactivo</span>
+            }
+        </div>
+    </ion-card-content>
+</ion-card>

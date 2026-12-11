@@ -1,0 +1,22 @@
+.filters {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+
+    .status-filter {
+        margin-bottom: 0;
+    }
+
+    .client-filter {
+        min-width: 220px;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: 12px;
+        border: 1px solid var(--app-border);
+        background: var(--app-card-bg);
+        color: var(--app-text-primary);
+        font-size: 14px;
+    }
+}

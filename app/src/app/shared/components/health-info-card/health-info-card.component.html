@@ -1,9 +1,16 @@
 <ion-card class="health-card">
     <ion-card-header>
-        <ion-card-title>
-            <ion-icon name="medkit-outline"></ion-icon>
-            Salud y emergencias
-        </ion-card-title>
+        <div class="header-row">
+            <ion-card-title>
+                <ion-icon name="medkit-outline"></ion-icon>
+                Salud y emergencias
+            </ion-card-title>
+            @if (editable && !loading) {
+            <ion-button fill="clear" color="primary" size="small" (click)="edit.emit()" aria-label="Editar información de salud">
+                <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+            </ion-button>
+            }
+        </div>
     </ion-card-header>
     <ion-card-content>
         @if (loading) {

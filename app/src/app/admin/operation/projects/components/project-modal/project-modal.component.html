@@ -1,0 +1,89 @@
+<app-base-modal
+    [title]="title"
+    subtitle="Se guarda en Recapmeeting y se refleja en ambas plataformas"
+    confirmText="Guardar"
+    [confirmDisabled]="!canSave"
+    [loading]="isSubmitting"
+    (modalDismiss)="onDismiss()"
+    (modalConfirm)="onConfirm()">
+
+    <form [formGroup]="form">
+        <h4 class="section-title">Información General</h4>
+
+        <app-form-select
+            label="Cliente"
+            [options]="clientOptions"
+            formControlName="clientId"
+            placeholder="Seleccione el cliente"
+            [required]="true">
+        </app-form-select>
+
+        <app-text-input
+            formControlName="name"
+            label="Nombre del Proyecto"
+            placeholder="Ej: Rediseño del sitio web"
+            [maxlength]="100"
+            [required]="true">
+        </app-text-input>
+
+        <app-textarea-input
+            formControlName="description"
+            label="Descripción"
+            placeholder="Ej: Proyecto de marketing digital"
+            [rows]="3"
+            [maxlength]="300"
+            [showCharCounter]="true"
+            [required]="true">
+        </app-textarea-input>
+
+        <app-text-input
+            formControlName="startNumber"
+            label="Número en que comenzará el acta"
+            type="number"
+            [min]="1"
+            [required]="true"
+            [helperText]="numberLocked ? 'No se puede cambiar porque el proyecto ya tiene actas.' : 'La primera acta del proyecto tendrá este número.'">
+        </app-text-input>
+
+        <app-text-input
+            formControlName="emailCopies"
+            label="Copias al correo electrónico"
+            placeholder="persona@empresa.com, otra@empresa.com"
+            helperText="Reciben una copia de cada acta del proyecto.">
+        </app-text-input>
+        @if (invalidCopies.length > 0) {
+        <small class="hint error">Correo no válido: {{ invalidCopies.join(', ') }}</small>
+        }
+
+        <h4 class="section-title">Logo</h4>
+
+        <div class="logo-picker">
+            <div class="logo-preview">
+                @if (logoPreview) {
+                <img [src]="logoPreview" alt="Logo del proyecto">
+                } @else {
+                <span>Sin logo</span>
+                }
+            </div>
+            <div class="logo-actions">
+                <label class="file-button">
+                    {{ logoPreview ? 'Cambiar imagen' : 'Seleccionar imagen' }}
+                    <input type="file" accept="image/png,image/jpeg,image/gif" (change)="onLogoSelected($event)">
+                </label>
+                <small>JPG, PNG o GIF de hasta 10 MB{{ mode === 'create' ? '. Es obligatorio.' : '.' }}</small>
+                @if (logoError) {
+                <small class="error">{{ logoError }}</small>
+                }
+            </div>
+        </div>
+
+        @if (mode === 'edit') {
+        <h4 class="section-title">Estado</h4>
+        <div class="status-row">
+            <span>Proyecto activo</span>
+            <ion-toggle formControlName="isActive"></ion-toggle>
+        </div>
+        <small class="hint">Un proyecto inactivo no aparece al crear actas.</small>
+        }
+    </form>
+</app-base-modal>

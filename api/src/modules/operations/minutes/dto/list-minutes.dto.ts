@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Matches, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ClientFilterDto {
@@ -23,4 +23,26 @@ export class ListMinutesDto extends ClientFilterDto {
     @IsString()
     @Matches(/^\d+$/)
     project_id?: string;
+}
+
+/** Listado del panel de administración. */
+export class AdminListMinutesDto extends ListMinutesDto {
+    @ApiProperty({ required: false, default: 20 })
+    @IsOptional()
+    @Type(() => Number)
+    @IsInt()
+    @Min(1)
+    @Max(100)
+    limit?: number;
+
+    @ApiProperty({ required: false, description: 'Número del acta, texto del acta o autor' })
+    @IsOptional()
+    @IsString()
+    @MaxLength(100)
+    search?: string;
+
+    @ApiProperty({ required: false, enum: ['all', 'finished', 'drafts'], default: 'all' })
+    @IsOptional()
+    @IsIn(['all', 'finished', 'drafts'])
+    status?: 'all' | 'finished' | 'drafts';
 }

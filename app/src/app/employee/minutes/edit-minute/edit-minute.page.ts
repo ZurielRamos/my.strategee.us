@@ -332,7 +332,7 @@ export class EditMinutePage implements OnInit {
         try {
             await this.minutesService.updateMinute(this.minuteId, data).toPromise();
             await this.toastService.show(state === 0 ? 'Acta enviada exitosamente' : 'Borrador actualizado');
-            this.router.navigate(['/employee/minutes', this.minuteId]);
+            this.router.navigate([this.basePath, this.minuteId]);
         } catch (error: any) {
             await this.toastService.show(error?.error?.message || 'Error al actualizar el acta');
         } finally {
@@ -342,6 +342,11 @@ export class EditMinutePage implements OnInit {
     }
 
     goBack() {
-        this.router.navigate(['/employee/minutes', this.minuteId]);
+        this.router.navigate([this.basePath, this.minuteId]);
+    }
+
+    /** Ruta del listado de actas (empleado o panel de administración, según `data.basePath` de la ruta). */
+    get basePath(): string {
+        return this.route.snapshot.data['basePath'] ?? '/employee/minutes';
     }
 }

@@ -1,0 +1,40 @@
+<app-base-modal
+    title="Agregar miembros"
+    [subtitle]="projectName"
+    [confirmText]="selected.size > 0 ? 'Agregar (' + selected.size + ')' : 'Agregar'"
+    [confirmDisabled]="selected.size === 0"
+    [loading]="isSubmitting"
+    (modalDismiss)="onDismiss()"
+    (modalConfirm)="onConfirm()">
+
+    <p class="note">Los miembros pueden ver las actas del proyecto. Puedes elegir colaboradores de la empresa o asistentes externos del cliente.</p>
+
+    <input class="search" type="search" [(ngModel)]="search" placeholder="Buscar por nombre o correo" aria-label="Buscar usuarios">
+
+    @if (isLoading) {
+    <div class="loading"><ion-spinner name="crescent"></ion-spinner></div>
+    } @else if (candidates.length === 0) {
+    <p class="empty">Todos los colaboradores y externos del cliente ya son miembros.</p>
+    } @else {
+        @for (group of [{ title: 'Colaboradores', items: collaborators }, { title: 'Externos del cliente', items: externals }]; track group.title) {
+        @if (group.items.length > 0) {
+        <h4 class="section-title">{{ group.title }}</h4>
+        <ul class="candidates">
+            @for (candidate of group.items; track candidate.recapUserId) {
+            <li (click)="toggle(candidate)">
+                <ion-checkbox [checked]="selected.has(candidate.recapUserId)" (click)="$event.preventDefault()"></ion-checkbox>
+                <div class="info">
+                    <strong>{{ candidate.name || candidate.email }}</strong>
+                    @if (candidate.name) { <span>{{ candidate.email }}</span> }
+                    @if (!candidate.isAccountActive) { <span class="pending">Invitación pendiente</span> }
+                </div>
+            </li>
+            }
+        </ul>
+        }
+        }
+        @if (filtered.length === 0) {
+        <p class="empty">Nadie coincide con "{{ search }}".</p>
+        }
+    }
+</app-base-modal>

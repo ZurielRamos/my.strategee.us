@@ -98,6 +98,11 @@ export class MinuteDetailPage implements OnInit {
     });
   }
 
+  /** Ruta del listado de actas (empleado o panel de administración, según `data.basePath` de la ruta). */
+  get basePath(): string {
+    return this.route.snapshot.data['basePath'] ?? '/employee/minutes';
+  }
+
   ngOnInit() {
     this.minuteId = this.route.snapshot.paramMap.get('id') || '';
     if (this.minuteId) {
@@ -128,7 +133,7 @@ export class MinuteDetailPage implements OnInit {
     if (backUrl) {
       this.router.navigateByUrl(backUrl);
     } else {
-      this.router.navigate(['/employee/minutes']);
+      this.router.navigate([this.basePath]);
     }
   }
 
@@ -241,7 +246,7 @@ export class MinuteDetailPage implements OnInit {
   }
 
   editMinute() {
-    this.router.navigate(['/employee/minutes', this.minuteId, 'edit']);
+    this.router.navigate([this.basePath, this.minuteId, 'edit']);
   }
 
   async sendMinute() {
@@ -310,7 +315,7 @@ export class MinuteDetailPage implements OnInit {
       next: async () => {
         await loading.dismiss();
         await this.toastService.show('Borrador descartado');
-        this.router.navigate(['/employee/minutes']);
+        this.router.navigate([this.basePath]);
       },
       error: async (error) => {
         await loading.dismiss();

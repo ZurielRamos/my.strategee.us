@@ -11,6 +11,8 @@ export interface MinuteContact {
   copies: string;
   created: string;
   modified: string;
+  /** Protegida con contraseña: solo su autor ve el detalle. */
+  has_password?: boolean;
 }
 
 export interface MinuteUser {

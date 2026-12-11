@@ -1,0 +1,62 @@
+<app-page-header
+    [showSearch]="false"
+></app-page-header>
+
+<ion-content [fullscreen]="true" class="admin-page-content">
+  <div class="admin-container">
+    <app-page-title
+      title="Operación"
+      subtitle="Gestiona los datos operativos de la empresa">
+    </app-page-title>
+
+    <ion-grid class="menu-grid">
+    <ion-row>
+      <!-- Clientes -->
+      <ion-col size="6" size-sm="6" size-md="4" size-lg="3">
+        <ion-card class="menu-card items-clients" routerLink="/admin/operation/clients">
+          <div class="card-icon-container">
+            <ion-icon name="people-circle-outline"></ion-icon>
+          </div>
+          <ion-card-header>
+            <ion-card-title>Clientes</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            Mismos clientes de Recapmeeting.
+          </ion-card-content>
+          <ion-ripple-effect></ion-ripple-effect>
+        </ion-card>
+      </ion-col>
+      <!-- Proyectos -->
+      <ion-col size="6" size-sm="6" size-md="4" size-lg="3">
+        <ion-card class="menu-card items-projects" routerLink="/admin/operation/projects">
+          <div class="card-icon-container">
+            <ion-icon name="folder-open-outline"></ion-icon>
+          </div>
+          <ion-card-header>
+            <ion-card-title>Proyectos</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            Proyectos de cada cliente y quién ve sus actas.
+          </ion-card-content>
+          <ion-ripple-effect></ion-ripple-effect>
+        </ion-card>
+      </ion-col>
+      <!-- Actas -->
+      <ion-col size="6" size-sm="6" size-md="4" size-lg="3">
+        <ion-card class="menu-card items-minutes" routerLink="/admin/operation/minutes">
+          <div class="card-icon-container">
+            <ion-icon name="document-text-outline"></ion-icon>
+          </div>
+          <ion-card-header>
+            <ion-card-title>Actas</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            Actas de reunión, compromisos y asistentes.
+          </ion-card-content>
+          <ion-ripple-effect></ion-ripple-effect>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+    </ion-grid>
+  </div>
+</ion-content>

@@ -1,0 +1,45 @@
+.section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--app-text-primary);
+    margin: 8px 0 16px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--app-border-light);
+}
+
+.emails-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--app-border);
+    background: var(--app-card-bg);
+    color: var(--app-text-primary);
+    font-family: inherit;
+    font-size: 15px;
+    resize: vertical;
+
+    &:focus {
+        outline: none;
+        border-color: var(--app-text-primary);
+    }
+}
+
+.hint {
+    display: block;
+    min-height: 18px;
+    margin-top: 8px;
+    color: var(--app-text-secondary);
+
+    &.error {
+        color: var(--ion-color-danger);
+    }
+}
+
+.note {
+    margin: 16px 0 0 0;
+    font-size: 13px;
+    color: var(--app-text-secondary);
+}

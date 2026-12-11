@@ -46,6 +46,7 @@ import { EmployeeHealthService } from '../../shared/services/employee-health.ser
 import { EmployeeHealth } from '../../shared/models/employee-health.model';
 import { HealthInfoCardComponent } from '../../shared/components/health-info-card/health-info-card.component';
 import { EditContactInfoModalComponent } from './components/edit-contact-info-modal/edit-contact-info-modal.component';
+import { EditHealthModalComponent } from './components/edit-health-modal/edit-health-modal.component';
 import { AddEmergencyContactModalComponent } from './components/add-emergency-contact-modal/add-emergency-contact-modal.component';
 import { Attachment } from '../../admin/media/models/attachment.model';
 import { formatCurrency } from '../../shared/helpers/currency.helper';
@@ -440,6 +441,19 @@ export class ProfilePage implements OnInit {
         const { data, role } = await modal.onWillDismiss();
         if (role === 'save' && data?.contact) {
             this.emergencyContacts = [...this.emergencyContacts, data.contact];
+        }
+    }
+
+    async openEditHealthModal() {
+        const modal = await this.modalCtrl.create({
+            component: EditHealthModalComponent,
+            componentProps: { health: this.health },
+        });
+        await modal.present();
+
+        const { data, role } = await modal.onWillDismiss();
+        if (role === 'save' && data?.health) {
+            this.health = data.health;
         }
     }
 

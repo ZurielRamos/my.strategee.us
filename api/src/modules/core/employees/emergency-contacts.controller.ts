@@ -32,7 +32,7 @@ export class EmergencyContactsController {
     // ── Rutas del empleado (sobre sus propios contactos) ──────────────────────
 
     @Get('my')
-    @Roles(Role.EMPLOYEE)
+    @Roles(Role.EMPLOYEE, Role.ADMIN, Role.HR_MANAGER)
     @ApiOperation({ summary: 'Obtener mis contactos de emergencia' })
     getMyContacts(@ActiveUser() user: JwtPayload) {
         if (!user.employeeId) throw new BadRequestException('El usuario no tiene un empleado asociado');
@@ -40,7 +40,7 @@ export class EmergencyContactsController {
     }
 
     @Post('my')
-    @Roles(Role.EMPLOYEE)
+    @Roles(Role.EMPLOYEE, Role.ADMIN, Role.HR_MANAGER)
     @ApiOperation({ summary: 'Agregar un contacto de emergencia' })
     @ApiResponse({ status: 201, description: 'Contacto creado exitosamente' })
     createMyContact(
@@ -52,7 +52,7 @@ export class EmergencyContactsController {
     }
 
     @Delete('my/:id')
-    @Roles(Role.EMPLOYEE)
+    @Roles(Role.EMPLOYEE, Role.ADMIN, Role.HR_MANAGER)
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({ summary: 'Eliminar uno de mis contactos de emergencia' })
     @ApiResponse({ status: 204, description: 'Contacto eliminado exitosamente' })
