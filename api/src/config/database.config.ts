@@ -11,5 +11,19 @@ export default registerAs('database', () => ({
     database: process.env.DB_DATABASE,
     entities: ['dist/**/*.entity{.ts,.js}'],
     synchronize: process.env.DB_SYNC === 'true',
-    namingStrategy: new SnakeNamingStrategy()
+    namingStrategy: new SnakeNamingStrategy(),
+    // TLS hacia MySQL (recomendado en produccion).
+    ssl: process.env.DB_SSL === 'true'
+        ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' }
+        : undefined,
+    // Alternativa a TLS: clave publica RSA confiable del servidor (PEM).
+    // Ultimo recurso: DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true (vulnerable a MITM sin TLS).
+    extra: {
+        ...(process.env.DB_SERVER_PUBLIC_KEY
+            ? { serverPublicKey: process.env.DB_SERVER_PUBLIC_KEY.replace(/\\n/g, '\n') }
+            : {}),
+        ...(process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true'
+            ? { allowPublicKeyRetrieval: true }
+            : {}),
+    },
 }));
