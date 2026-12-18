@@ -52,21 +52,21 @@ export class Employee {
     @JoinColumn({ name: 'company_id' })
     company: Company | null;
 
-    @Column({ type: 'varchar', length: 36, nullable: true })
+    @Column({ type: 'uuid', nullable: true })
     companyId: string | null;
 
     @ManyToOne(() => Position, { nullable: true, createForeignKeyConstraints: false })
     @JoinColumn({ name: 'position_id' })
     position: Position | null;
 
-    @Column({ type: 'varchar', length: 36, nullable: true })
+    @Column({ type: 'uuid', nullable: true })
     positionId: string | null;
 
     @ManyToOne(() => Department, { nullable: true, createForeignKeyConstraints: false })
     @JoinColumn({ name: 'department_id' })
     department: Department | null;
 
-    @Column({ type: 'varchar', length: 36, nullable: true })
+    @Column({ type: 'uuid', nullable: true })
     departmentId: string | null;
 
     @Column({ type: 'int', default: 90 })
@@ -106,7 +106,7 @@ export class Employee {
     status: EmployeeStatus;
 
     /** Aceptación de términos y autorización de datos (registro público) */
-    @Column({ type: 'datetime', nullable: true })
+    @Column({ type: 'timestamp', nullable: true })
     termsAcceptedAt: Date | null;
 
     @Column({ type: 'varchar', length: 20, nullable: true })

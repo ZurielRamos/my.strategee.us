@@ -16,7 +16,7 @@ export class MinuteAttachment {
     type: 'image' | 'document';
 
     @Index()
-    @Column({ type: 'char', length: 36 })
+    @Column({ type: 'uuid' })
     minuteId: string;
 
     @ManyToOne(() => Minute, { onDelete: 'CASCADE' })

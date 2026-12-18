@@ -7,7 +7,7 @@ export class BoardList {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ type: 'varchar', length: 36 })
+    @Column({ type: 'uuid' })
     boardId: string;
 
     @ManyToOne(() => Board, (board) => board.lists, { onDelete: 'CASCADE' })

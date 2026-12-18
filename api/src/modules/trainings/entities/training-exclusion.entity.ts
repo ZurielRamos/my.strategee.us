@@ -16,14 +16,14 @@ export class TrainingExclusion {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'training_id', type: 'varchar', length: 36 })
+  @Column({ name: 'training_id', type: 'uuid' })
   trainingId: string;
 
   @ManyToOne(() => Training, (training) => training.exclusions)
   @JoinColumn({ name: 'training_id' })
   training: Training;
 
-  @Column({ name: 'employee_id', type: 'varchar', length: 36 })
+  @Column({ name: 'employee_id', type: 'uuid' })
   employeeId: string;
 
   @ManyToOne(() => Employee)

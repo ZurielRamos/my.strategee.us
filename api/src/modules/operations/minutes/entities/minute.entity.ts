@@ -20,7 +20,7 @@ export class Minute {
     number: number;
 
     /** HTML del acta. */
-    @Column({ type: 'longtext' })
+    @Column({ type: 'text' })
     description: string;
 
     @Column({ type: 'varchar', length: 19, nullable: true })
@@ -61,7 +61,7 @@ export class Minute {
     @Column({ type: 'varchar', length: 255, nullable: true })
     authorImg: string | null;
 
-    @Column({ type: 'longtext', nullable: true })
+    @Column({ type: 'text', nullable: true })
     copies: string | null;
 
     /** Protegida con contraseña: solo su autor la ve (no se guarda la contraseña). */

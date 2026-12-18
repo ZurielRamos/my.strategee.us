@@ -16,14 +16,14 @@ export class TrainingMaterial {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'varchar', length: 36, name: 'training_id' })
+  @Column({ type: 'uuid', name: 'training_id' })
   trainingId: string;
 
   @ManyToOne(() => Training, (training) => training.materials, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'training_id' })
   training: Training;
 
-  @Column({ type: 'varchar', length: 36, name: 'attachment_id', nullable: true })
+  @Column({ type: 'uuid', name: 'attachment_id', nullable: true })
   attachmentId: string | null;
 
   @OneToOne(() => Attachment, { eager: true, onDelete: 'SET NULL', nullable: true })

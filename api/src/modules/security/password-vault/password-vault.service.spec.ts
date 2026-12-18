@@ -1397,7 +1397,7 @@ describe('PasswordVaultService', () => {
                 expect.objectContaining({
                     employeeId,
                     publicLevel: 'public',
-                    activeStatus: 'active',
+                    activeStatus: 'ACTIVE',
                 }),
             );
         });

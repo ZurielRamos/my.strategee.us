@@ -14,7 +14,7 @@ export class QuizQuestion {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'quiz_id', type: 'varchar', length: 36 })
+  @Column({ name: 'quiz_id', type: 'uuid' })
   quizId: string;
 
   @ManyToOne(() => TrainingQuiz, (quiz) => quiz.questions, { onDelete: 'CASCADE' })

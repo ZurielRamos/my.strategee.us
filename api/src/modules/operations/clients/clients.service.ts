@@ -50,7 +50,7 @@ export class ClientsService {
         if (query.status === 'active') qb.andWhere('client.isActive = true');
         if (query.status === 'inactive') qb.andWhere('client.isActive = false');
         if (query.search?.trim()) {
-            qb.andWhere('(client.name LIKE :term OR client.description LIKE :term)', { term: `%${query.search.trim()}%` });
+            qb.andWhere('(client.name ILIKE :term OR client.description ILIKE :term)', { term: `%${query.search.trim()}%` });
         }
 
         const [items, total] = await qb

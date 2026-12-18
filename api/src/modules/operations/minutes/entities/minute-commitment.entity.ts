@@ -13,14 +13,14 @@ export class MinuteCommitment extends MinutePerson {
     recapId: number;
 
     @Index()
-    @Column({ type: 'char', length: 36 })
+    @Column({ type: 'uuid' })
     minuteId: string;
 
     @ManyToOne(() => Minute, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'minute_id' })
     minute: Minute;
 
-    @Column({ type: 'longtext', nullable: true })
+    @Column({ type: 'text', nullable: true })
     description: string | null;
 
     @Column({ type: 'varchar', length: 10, nullable: true })

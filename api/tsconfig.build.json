@@ -7,6 +7,7 @@
     "**/*spec.ts",
     "reset-database-node.ts",
     "run-migration.ts",
-    "test-db-connection.ts"
+    "test-db-connection.ts",
+    "scripts"
   ]
 }

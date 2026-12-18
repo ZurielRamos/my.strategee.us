@@ -65,7 +65,7 @@ export class ProjectsService {
         if (query.status === 'active') qb.andWhere('project.isActive = true');
         if (query.status === 'inactive') qb.andWhere('project.isActive = false');
         if (query.search?.trim()) {
-            qb.andWhere('(project.name LIKE :term OR project.description LIKE :term OR client.name LIKE :term)', { term: `%${query.search.trim()}%` });
+            qb.andWhere('(project.name ILIKE :term OR project.description ILIKE :term OR client.name ILIKE :term)', { term: `%${query.search.trim()}%` });
         }
 
         const [items, total] = await qb.orderBy('project.name', 'ASC').skip((page - 1) * limit).take(limit).getManyAndCount();

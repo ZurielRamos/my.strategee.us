@@ -15,14 +15,14 @@ export class TrainingMaterialProgress {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'assignment_id', type: 'varchar', length: 36 })
+  @Column({ name: 'assignment_id', type: 'uuid' })
   assignmentId: string;
 
   @ManyToOne(() => TrainingAssignment, (assignment) => assignment.progress)
   @JoinColumn({ name: 'assignment_id' })
   assignment: TrainingAssignment;
 
-  @Column({ name: 'material_id', type: 'varchar', length: 36 })
+  @Column({ name: 'material_id', type: 'uuid' })
   materialId: string;
 
   @ManyToOne(() => TrainingMaterial)
@@ -41,6 +41,6 @@ export class TrainingMaterialProgress {
   @Column({ type: 'int', default: 0 })
   attempts: number;
 
-  @Column({ name: 'completed_at', type: 'datetime', nullable: true })
+  @Column({ name: 'completed_at', type: 'timestamp', nullable: true })
   completedAt: Date | null;
 }

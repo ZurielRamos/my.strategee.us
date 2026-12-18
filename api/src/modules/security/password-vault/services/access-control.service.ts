@@ -224,7 +224,7 @@ export class AccessControlService {
             .createQueryBuilder('memorandum')
             .innerJoin('memorandum.contract', 'contract')
             .where('contract.employeeId = :employeeId', { employeeId })
-            .andWhere('contract.status = :status', { status: 'active' })
+            .andWhere('contract.status = :status', { status: 'ACTIVE' })
             .andWhere('memorandum.startDate <= :now', { now: new Date() })
             .andWhere('(memorandum.endDate IS NULL OR memorandum.endDate >= :now)', { now: new Date() })
             .select('contract.companyId', 'companyId')
@@ -253,7 +253,7 @@ export class AccessControlService {
             .createQueryBuilder('memorandum')
             .innerJoin('memorandum.contract', 'contract')
             .where('contract.employeeId = :employeeId', { employeeId })
-            .andWhere('contract.status = :status', { status: 'active' })
+            .andWhere('contract.status = :status', { status: 'ACTIVE' })
             .andWhere('memorandum.startDate <= :now', { now: new Date() })
             .andWhere('(memorandum.endDate IS NULL OR memorandum.endDate >= :now)', { now: new Date() })
             .select('memorandum.positionId', 'positionId')
@@ -273,7 +273,7 @@ export class AccessControlService {
     private async getEmployeeWithoutActiveContract(employeeId: string): Promise<Employee | null> {
         return this.employeeRepository
             .createQueryBuilder('employee')
-            .leftJoin('employee.contracts', 'contract', 'contract.status = :status', { status: 'active' })
+            .leftJoin('employee.contracts', 'contract', 'contract.status = :status', { status: 'ACTIVE' })
             .where('employee.id = :employeeId', { employeeId })
             .andWhere('contract.id IS NULL')
             .select(['employee.id', 'employee.companyId', 'employee.positionId', 'employee.departmentId'])

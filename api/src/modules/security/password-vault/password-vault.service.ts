@@ -587,10 +587,10 @@ export class PasswordVaultService {
             `SELECT m.position_id, c.company_id
              FROM memorandums m
              INNER JOIN contracts c ON m.contract_id = c.id
-             WHERE c.employee_id = ?
-               AND c.status = 'active'
-               AND m.start_date <= ?
-               AND (m.end_date IS NULL OR m.end_date >= ?)
+             WHERE c.employee_id = $1
+               AND c.status = 'ACTIVE'
+               AND m.start_date <= $2
+               AND (m.end_date IS NULL OR m.end_date >= $3)
              LIMIT 1`,
             [employeeId, now, now],
         );
@@ -601,9 +601,9 @@ export class PasswordVaultService {
             const fallback = await this.dataSource.query(
                 `SELECT e.position_id, e.company_id
                  FROM employees e
-                 WHERE e.id = ?
+                 WHERE e.id = $1
                    AND NOT EXISTS (
-                       SELECT 1 FROM contracts c WHERE c.employee_id = e.id AND c.status = 'active'
+                       SELECT 1 FROM contracts c WHERE c.employee_id = e.id AND c.status = 'ACTIVE'
                    )`,
                 [employeeId],
             );
@@ -896,7 +896,7 @@ export class PasswordVaultService {
             {
                 employeeId,
                 publicLevel: VisibilityLevel.PUBLIC,
-                activeStatus: 'active',
+                activeStatus: 'ACTIVE',
                 now,
             },
         );

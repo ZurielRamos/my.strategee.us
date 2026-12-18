@@ -16,7 +16,7 @@ export class TrainingQuiz {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'material_id', type: 'varchar', length: 36, unique: true })
+  @Column({ name: 'material_id', type: 'uuid', unique: true })
   materialId: string;
 
   @OneToOne(() => TrainingMaterial, (material) => material.quiz, { onDelete: 'CASCADE' })

@@ -16,7 +16,7 @@ export class Project {
     recapId: number;
 
     @Index()
-    @Column({ type: 'char', length: 36 })
+    @Column({ type: 'uuid' })
     clientId: string;
 
     @ManyToOne(() => Client, { onDelete: 'CASCADE' })

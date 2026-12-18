@@ -19,7 +19,7 @@ export class GoogleWorkspaceToken {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ type: 'varchar', length: 36, unique: true })
+    @Column({ type: 'uuid', unique: true })
     userId: string;
 
     @OneToOne(() => User, { onDelete: 'CASCADE' })

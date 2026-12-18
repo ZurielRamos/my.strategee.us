@@ -13,7 +13,7 @@ export class MinuteAttendee extends MinutePerson {
     recapId: number;
 
     @Index()
-    @Column({ type: 'char', length: 36 })
+    @Column({ type: 'uuid' })
     minuteId: string;
 
     @ManyToOne(() => Minute, { onDelete: 'CASCADE' })

@@ -20,14 +20,14 @@ export class TrainingAssignment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'training_id', type: 'varchar', length: 36 })
+  @Column({ name: 'training_id', type: 'uuid' })
   trainingId: string;
 
   @ManyToOne(() => Training, (training) => training.assignments)
   @JoinColumn({ name: 'training_id' })
   training: Training;
 
-  @Column({ name: 'employee_id', type: 'varchar', length: 36 })
+  @Column({ name: 'employee_id', type: 'uuid' })
   employeeId: string;
 
   @ManyToOne(() => Employee)
@@ -37,7 +37,7 @@ export class TrainingAssignment {
   @Column({ type: 'enum', enum: AssignmentStatus, default: AssignmentStatus.PENDING })
   status: AssignmentStatus;
 
-  @Column({ name: 'completed_at', type: 'datetime', nullable: true })
+  @Column({ name: 'completed_at', type: 'timestamp', nullable: true })
   completedAt: Date | null;
 
   @OneToMany(() => TrainingMaterialProgress, (progress) => progress.assignment)

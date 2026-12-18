@@ -23,10 +23,10 @@ export class Training {
   @Column({ type: 'text', nullable: true })
   description: string | null;
 
-  @Column({ type: 'datetime', name: 'starts_at', nullable: true })
+  @Column({ type: 'timestamp', name: 'starts_at', nullable: true })
   startsAt: Date | null;
 
-  @Column({ type: 'datetime', name: 'ends_at', nullable: true })
+  @Column({ type: 'timestamp', name: 'ends_at', nullable: true })
   endsAt: Date | null;
 
   @Column({ type: 'boolean', name: 'is_mandatory', default: false })

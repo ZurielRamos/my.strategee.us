@@ -8,21 +8,21 @@ export class BoardShare {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ type: 'varchar', length: 36 })
+    @Column({ type: 'uuid' })
     boardId: string;
 
     @ManyToOne(() => Board, (board) => board.shares, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'board_id' })
     board: Board;
 
-    @Column({ type: 'varchar', length: 36, nullable: true })
+    @Column({ type: 'uuid', nullable: true })
     userId: string | null;
 
     @ManyToOne(() => User, { onDelete: 'CASCADE', nullable: true })
     @JoinColumn({ name: 'user_id' })
     user: User | null;
 
-    @Column({ type: 'varchar', length: 36, nullable: true })
+    @Column({ type: 'uuid', nullable: true })
     departmentId: string | null;
 
     @CreateDateColumn()

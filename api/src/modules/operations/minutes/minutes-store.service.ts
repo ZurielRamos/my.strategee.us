@@ -28,7 +28,7 @@ const FINISHED = 0;
 
 /** Proyectos (id de recapmeeting) donde el usuario :email es miembro, según la copia local de projects_privacity. */
 const MEMBER_PROJECTS = `SELECT p.recap_id FROM projects p JOIN project_members m ON m.project_id = p.id
-    WHERE p.removed_from_recap = 0 AND LOWER(m.email) = :email`;
+    WHERE p.removed_from_recap = false AND LOWER(m.email) = :email`;
 
 type Person = { recapUserId: number | null; email: string; firstName: string; lastName: string; img: string | null };
 
@@ -88,9 +88,9 @@ export class MinutesStoreService {
         const term = query.search?.trim();
         if (term) {
             qb.andWhere(new Brackets((w) => {
-                w.where('minute.description LIKE :term', { term: `%${term}%` })
-                    .orWhere("CONCAT(minute.authorFirstName, ' ', minute.authorLastName) LIKE :term", { term: `%${term}%` })
-                    .orWhere('minute.authorEmail LIKE :term', { term: `%${term.toLowerCase()}%` });
+                w.where('minute.description ILIKE :term', { term: `%${term}%` })
+                    .orWhere("CONCAT(minute.authorFirstName, ' ', minute.authorLastName) ILIKE :term", { term: `%${term}%` })
+                    .orWhere('minute.authorEmail ILIKE :term', { term: `%${term.toLowerCase()}%` });
                 if (/^\d+$/.test(term)) w.orWhere('minute.number = :number', { number: Number(term) });
             }));
         }
@@ -212,7 +212,7 @@ export class MinutesStoreService {
         if (minute.state !== FINISHED || !minute.recapProjectId) return false;
         const [row] = await this.minuteRepository.query(
             `SELECT 1 AS ok FROM projects p JOIN project_members m ON m.project_id = p.id
-             WHERE p.recap_id = ? AND p.removed_from_recap = 0 AND LOWER(m.email) = ? LIMIT 1`,
+             WHERE p.recap_id = $1 AND p.removed_from_recap = false AND LOWER(m.email) = $2 LIMIT 1`,
             [minute.recapProjectId, viewer.email.toLowerCase()],
         );
         return !!row;

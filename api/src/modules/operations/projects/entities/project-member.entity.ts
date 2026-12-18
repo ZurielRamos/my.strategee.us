@@ -23,7 +23,7 @@ export class ProjectMember {
     @Column({ type: 'int' })
     recapId: number;
 
-    @Column({ type: 'char', length: 36 })
+    @Column({ type: 'uuid' })
     projectId: string;
 
     @ManyToOne(() => Project, { onDelete: 'CASCADE' })

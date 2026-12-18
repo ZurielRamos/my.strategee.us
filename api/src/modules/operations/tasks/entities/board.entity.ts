@@ -19,7 +19,7 @@ export class Board {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ type: 'varchar', length: 36 })
+    @Column({ type: 'uuid' })
     ownerUserId: string;
 
     @ManyToOne(() => User, { onDelete: 'CASCADE' })

@@ -8,7 +8,7 @@ export class CalendarEventLink {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ type: 'varchar', length: 36 })
+    @Column({ type: 'uuid' })
     userId: string;
 
     @ManyToOne(() => User, { onDelete: 'CASCADE' })

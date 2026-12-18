@@ -7,10 +7,10 @@ export class GoogleTaskList {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ type: 'varchar', length: 36 })
+    @Column({ type: 'uuid' })
     userId: string;
 
-    @Column({ type: 'varchar', length: 36 })
+    @Column({ type: 'uuid' })
     boardId: string;
 
     @Column({ type: 'varchar', length: 255 })

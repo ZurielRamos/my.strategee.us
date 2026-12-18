@@ -130,7 +130,7 @@ export class EmployeesService {
         if (search) {
             // Search by full name (firstName + lastName)
             queryBuilder.andWhere(
-                `CONCAT(employee.firstName, ' ', employee.lastName) LIKE :search`,
+                `CONCAT(employee.firstName, ' ', employee.lastName) ILIKE :search`,
                 { search: `%${search}%` },
             );
         }
@@ -154,7 +154,7 @@ export class EmployeesService {
         if (companyId) {
             queryBuilder.andWhere(
                 `(contracts.companyId = :companyId OR (employee.companyId = :companyId AND NOT EXISTS (
-                    SELECT 1 FROM contracts ac WHERE ac.employee_id = employee.id AND ac.status = 'active'
+                    SELECT 1 FROM contracts ac WHERE ac.employee_id = employee.id AND ac.status = 'ACTIVE'
                 )))`,
                 { companyId },
             );

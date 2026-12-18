@@ -28,14 +28,14 @@ export class Task {
     id: string;
 
     /** Null solo en tareas anteriores a los tableros; se asignan al abrir Tareas o al sincronizar. */
-    @Column({ type: 'varchar', length: 36, nullable: true })
+    @Column({ type: 'uuid', nullable: true })
     boardId: string | null;
 
     @ManyToOne(() => Board, { onDelete: 'CASCADE', nullable: true })
     @JoinColumn({ name: 'board_id' })
     board: Board | null;
 
-    @Column({ type: 'varchar', length: 36, nullable: true })
+    @Column({ type: 'uuid', nullable: true })
     listId: string | null;
 
     @ManyToOne(() => BoardList, { onDelete: 'SET NULL', nullable: true })
@@ -47,7 +47,7 @@ export class Task {
     position: number;
 
     /** Responsable: la tarea va a su Google Tasks y, si viene de un acta, es quien responde en recapmeeting. */
-    @Column({ type: 'varchar', length: 36 })
+    @Column({ type: 'uuid' })
     assigneeUserId: string;
 
     @ManyToOne(() => User, { onDelete: 'CASCADE' })
@@ -67,7 +67,7 @@ export class Task {
     @Column({ type: 'varchar', length: 20, default: TaskStatus.PENDING })
     status: TaskStatus;
 
-    @Column({ type: 'datetime', nullable: true })
+    @Column({ type: 'timestamp', nullable: true })
     completedAt: Date | null;
 
     @Column({ type: 'varchar', length: 20, default: TaskSource.MANUAL })
