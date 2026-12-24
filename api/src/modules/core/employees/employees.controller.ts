@@ -271,6 +271,14 @@ export class EmployeesController {
         return this.employeesService.approveRegistration(id, dto?.positionId);
     }
 
+    @Post(':id/reset-benefits')
+    @Roles(Role.ADMIN, Role.HR_MANAGER)
+    @HttpCode(HttpStatus.OK)
+    @ApiOperation({ summary: 'Restablecer beneficios e IDO del empleado a los de su cargo' })
+    resetBenefits(@Param('id', ParseUUIDPipe) id: string) {
+        return this.employeesService.resetBenefitsToPosition(id);
+    }
+
     @Post(':id/reject')
     @Roles(Role.ADMIN, Role.HR_MANAGER)
     @HttpCode(HttpStatus.NO_CONTENT)

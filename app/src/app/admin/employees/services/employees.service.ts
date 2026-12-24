@@ -85,6 +85,11 @@ export class EmployeesService {
         return this.http.post<Employee>(`${this.apiUrl}/${id}/approve`, positionId ? { positionId } : {});
     }
 
+    /** Restablece beneficios e IDO del empleado a los de su cargo. */
+    resetBenefits(id: string): Observable<Employee> {
+        return this.http.post<Employee>(`${this.apiUrl}/${id}/reset-benefits`, {});
+    }
+
     /** Rechaza (elimina) una solicitud de registro pendiente. */
     rejectRegistration(id: string): Observable<void> {
         return this.http.post<void>(`${this.apiUrl}/${id}/reject`, {});

@@ -28,6 +28,7 @@ import { EmergencyContact } from './entities/emergency-contact.entity';
 import { EmployeeHealth } from '@modules/core/health/entities/employee-health.entity';
 import { EmployeeParafiscales } from '@modules/core/parafiscales/entities/employee-parafiscales.entity';
 import { Position } from '../../organization/positions/entities/position.entity';
+import { BenefitAllocation } from '@modules/core/benefits/entities/benefit-allocation.entity';
 import { BenefitsService } from '@modules/core/benefits/benefits.service';
 import { Role } from '@modules/iam/authorization/enums/role.enum';
 
@@ -524,6 +525,36 @@ export class EmployeesService {
             await this.employeesRepository.update({ id }, { status: EmployeeStatus.PENDING, isActive: false });
             throw error;
         }
+        return this.findOne(id);
+    }
+
+    /**
+     * Restablece el IDO y los beneficios del empleado a los de su cargo:
+     * elimina todas sus asignaciones de beneficios y crea las del cargo (cupo > 0).
+     */
+    async resetBenefitsToPosition(id: string): Promise<Employee> {
+        const employee = await this.findOne(id);
+        if (!employee.positionId) {
+            throw new BadRequestException('El empleado no tiene un cargo asignado');
+        }
+        const position = await this.positionsRepository.findOne({ where: { id: employee.positionId } });
+        if (!position) {
+            throw new NotFoundException('Cargo no encontrado');
+        }
+
+        await this.dataSource.transaction(async (manager) => {
+            await manager.delete(BenefitAllocation, { employeeId: id });
+            for (const benefit of position.benefits ?? []) {
+                if (Number(benefit.monthlyQuota) <= 0) continue;
+                await manager.save(manager.create(BenefitAllocation, {
+                    employeeId: id,
+                    benefitType: benefit.benefitType,
+                    monthlyQuota: Number(benefit.monthlyQuota),
+                }));
+            }
+            await manager.update(Employee, { id }, { idoLimit: position.idoLimit });
+        });
+
         return this.findOne(id);
     }
 

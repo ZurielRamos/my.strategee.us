@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonContent, IonList, IonItem, IonIcon, IonLabel, PopoverController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { keyOutline, createOutline, giftOutline, calendarOutline, timeOutline, flashOutline } from 'ionicons/icons';
+import { keyOutline, createOutline, giftOutline, calendarOutline, timeOutline, flashOutline, refreshOutline } from 'ionicons/icons';
 
 @Component({
     selector: 'app-employee-actions-popover',
@@ -63,6 +63,14 @@ import { keyOutline, createOutline, giftOutline, calendarOutline, timeOutline, f
                     </ion-label>
                 </ion-item>
                 
+                <ion-item button (click)="selectAction('resetBenefits')" detail="false" class="action-item">
+                    <ion-icon slot="start" name="refresh-outline" color="medium"></ion-icon>
+                    <ion-label>
+                        <h3>Restablecer Beneficios</h3>
+                        <p>Volver a los beneficios e IDO del cargo</p>
+                    </ion-label>
+                </ion-item>
+
                 @if (!hasCredentials) {
                 <ion-item button (click)="selectAction('create')" detail="false" class="action-item">
                     <ion-icon slot="start" name="key-outline" color="primary"></ion-icon>
@@ -165,7 +173,7 @@ export class EmployeeActionsPopoverComponent {
     @Input() hasServiceContract = false;
 
     constructor(private popoverCtrl: PopoverController) {
-        addIcons({ keyOutline, createOutline, giftOutline, calendarOutline, timeOutline, flashOutline });
+        addIcons({ keyOutline, createOutline, giftOutline, calendarOutline, timeOutline, flashOutline, refreshOutline });
     }
 
     canExtendBirthday(): boolean {
@@ -185,7 +193,7 @@ export class EmployeeActionsPopoverComponent {
         return today >= birthdayThisYear && today <= twoMonthsAfter;
     }
 
-    async selectAction(action: 'edit' | 'create' | 'delete' | 'extendBirthday' | 'adjustVacation' | 'adjustCompensatedTime' | 'addEnergyzeSaturday' | 'grantGiftedDays') {
+    async selectAction(action: 'edit' | 'create' | 'delete' | 'extendBirthday' | 'adjustVacation' | 'adjustCompensatedTime' | 'addEnergyzeSaturday' | 'grantGiftedDays' | 'resetBenefits') {
         await this.popoverCtrl.dismiss({ action });
     }
 }

@@ -1072,6 +1072,8 @@ export class EmployeeDetailPage implements OnInit {
             this.adjustCompensatedTime();
         } else if (data?.action === 'addEnergyzeSaturday') {
             this.addEnergyzeSaturday();
+        } else if (data?.action === 'resetBenefits') {
+            this.resetBenefits();
         } else if (data?.action === 'grantGiftedDays') {
             this.grantGiftedDays();
         }
@@ -1385,6 +1387,53 @@ export class EmployeeDetailPage implements OnInit {
                 console.error('Error adding energyze day:', error);
                 const errorMessage = error.error?.message || 'Ocurrió un error al agregar el día Energyze';
                 await this.showErrorAlert('Error al Agregar Día Energyze', errorMessage);
+            }
+        });
+    }
+
+    async resetBenefits() {
+        if (!this.employee) return;
+        const alert = await this.alertCtrl.create({
+            header: 'Restablecer beneficios',
+            message: `Se eliminarán todos los beneficios actuales de ${this.fullName} y se asignarán los beneficios y el límite de IDO de su cargo.`,
+            cssClass: 'custom-alert',
+            buttons: [
+                { text: 'Cancelar', role: 'cancel', cssClass: 'alert-button-cancel' },
+                {
+                    text: 'Restablecer',
+                    cssClass: 'alert-button-confirm',
+                    handler: () => {
+                        this.performResetBenefits();
+                    }
+                }
+            ]
+        });
+        await alert.present();
+    }
+
+    async performResetBenefits() {
+        const loading = await this.loadingCtrl.create({
+            message: 'Restableciendo beneficios...',
+            spinner: 'crescent',
+            cssClass: 'custom-loading'
+        });
+        await loading.present();
+        this.employeesService.resetBenefits(this.employeeId).subscribe({
+            next: async () => {
+                await loading.dismiss();
+                this.loadEmployee();
+                const successAlert = await this.alertCtrl.create({
+                    header: 'Beneficios restablecidos',
+                    message: `Se restablecieron los beneficios y el IDO de ${this.fullName} según su cargo.`,
+                    cssClass: 'custom-alert',
+                    buttons: ['OK']
+                });
+                await successAlert.present();
+            },
+            error: async (error) => {
+                await loading.dismiss();
+                const message = error.error?.message;
+                await this.showErrorAlert('Error al restablecer beneficios', Array.isArray(message) ? message.join(', ') : (message || 'Ocurrió un error al restablecer los beneficios'));
             }
         });
     }
