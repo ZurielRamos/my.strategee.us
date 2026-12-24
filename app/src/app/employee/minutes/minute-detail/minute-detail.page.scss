@@ -130,7 +130,7 @@
 
 // Time header card
 .time-header-card {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--app-gradient-brand);
     border-radius: 16px;
     padding: 20px 24px;
     margin-bottom: 20px;
@@ -331,7 +331,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #667eea;
+            background: var(--app-gradient-brand);
             color: white;
             border-radius: 50%;
             font-size: 13px;

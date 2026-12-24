@@ -84,7 +84,7 @@
         p { margin: 0; font-size: 13px; color: var(--app-text-secondary); }
 
         .add-button {
-            --background: var(--app-text-primary);
+            --background: var(--app-gradient-dark);
             --color: #ffffff;
             --border-radius: 12px;
             height: 44px;
@@ -197,7 +197,7 @@
     }
 
     ion-button {
-        --background: var(--app-text-primary);
+        --background: var(--app-gradient-dark);
         --background-hover: var(--app-hover-bg);
         --color: #ffffff;
         --border-radius: 12px;

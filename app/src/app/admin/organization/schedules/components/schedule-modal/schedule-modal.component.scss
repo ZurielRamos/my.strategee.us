@@ -118,7 +118,7 @@ ion-content {
                     border-radius: 8px;
 
                     &.main-time {
-                        background: var(--app-text-primary);
+                        background: var(--app-gradient-dark);
 
                         .time-label,
                         .time-value {
@@ -274,7 +274,7 @@ ion-content {
         margin-top: 32px;
 
         ion-button {
-            --background: var(--app-text-primary);
+            --background: var(--app-gradient-dark);
             --background-activated: #000000;
             --background-hover: var(--app-hover-bg);
             --color: #ffffff;

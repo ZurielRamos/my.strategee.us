@@ -30,7 +30,7 @@
         justify-content: center;
         font-size: 22px;
         color: #ffffff;
-        background: linear-gradient(135deg, #3b82f6, #22d3ee);
+        background: var(--app-gradient-brand);
         box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
     }
 

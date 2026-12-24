@@ -67,7 +67,7 @@
     }
 
     .section-action-btn {
-        --background: var(--app-text-primary);
+        --background: var(--app-gradient-dark);
         --color: var(--app-card-bg);
         --border-radius: 8px;
         font-weight: 600;
@@ -341,7 +341,7 @@
     }
 
     ion-button {
-        --background: var(--app-text-primary);
+        --background: var(--app-gradient-dark);
         --background-hover: var(--app-hover-bg);
         --color: var(--app-card-bg);
         --border-radius: 12px;

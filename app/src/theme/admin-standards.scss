@@ -107,7 +107,7 @@ $breakpoint-xl: 1280px;
     .card-icon {
         width: 56px;
         height: 56px;
-        background: linear-gradient(135deg, var(--app-text-primary) 0%, var(--app-text-primary) 100%);
+        background: var(--app-gradient-dark);
         border-radius: 16px;
         display: flex;
         align-items: center;
@@ -136,7 +136,7 @@ $breakpoint-xl: 1280px;
 
 // Botón primario estándar
 @mixin admin-button-primary {
-    --background: var(--app-text-primary);
+    --background: var(--app-gradient-dark);
     --color: var(--app-card-bg);
     --border-radius: #{$admin-border-radius-sm};
     height: 48px;

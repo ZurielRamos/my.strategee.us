@@ -313,7 +313,7 @@ ion-content {
     }
 
     .empty-upload-button {
-        --background: var(--app-text-primary);
+        --background: var(--app-gradient-dark);
         --color: var(--app-background-alt);
         --border-radius: 12px;
         height: 52px;
@@ -356,7 +356,7 @@ ion-content {
     }
 
     .confirm-button {
-        --background: var(--app-text-primary);
+        --background: var(--app-gradient-dark);
         --background-activated: var(--app-text-primary);
         --background-hover: var(--app-hover-bg);
         --color: var(--app-background-alt);

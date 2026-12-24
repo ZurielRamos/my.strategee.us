@@ -40,7 +40,7 @@
     .card-icon {
       width: 56px;
       height: 56px;
-      background: linear-gradient(135deg, #1a1c1b 0%, #2a2c2b 100%);
+      background: var(--app-gradient-dark);
       border-radius: 16px;
       display: flex;
       align-items: center;

@@ -11,7 +11,7 @@ ion-split-pane {
 
 .admin-sidebar {
     &::part(container) {
-        background: var(--app-sidebar-bg);
+        background: var(--app-gradient-dark);
         color: var(--app-sidebar-text);
         border-radius: 20px;
         margin: 16px;
@@ -23,7 +23,7 @@ ion-split-pane {
 }
 
 .sidebar-content {
-    --background: var(--app-sidebar-bg);
+    --background: var(--app-gradient-dark);
     --color: var(--app-sidebar-text);
     --padding-top: 10px;
 }
@@ -144,7 +144,7 @@ ion-split-pane {
     }
 
     .upgrade-btn {
-        background: #1a1c1b;
+        background: var(--app-gradient-dark);
         color: #ffffff;
         border: none;
         border-radius: 12px;

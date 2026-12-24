@@ -90,6 +90,12 @@ body.light {
   --app-card-bg: #ffffff;
   --app-hover-bg: #f9fafb;
   --app-sidebar-bg: #252827;
+  /** Degradados de marca (usados en fondos oscuros, botones primarios y acentos) */
+  --app-gradient-dark:
+    radial-gradient(120% 140% at 100% 0%, rgba(34, 211, 238, 0.35) 0%, rgba(34, 211, 238, 0) 55%),
+    radial-gradient(90% 120% at 0% 100%, rgba(59, 130, 246, 0.45) 0%, rgba(59, 130, 246, 0) 60%),
+    #1b1f1e;
+  --app-gradient-brand: linear-gradient(135deg, #3b82f6, #22d3ee);
   --app-sidebar-text: #ffffff;
   --app-sidebar-text-secondary: #a4a7ab;
   --app-sidebar-hover: rgba(255, 255, 255, 0.05);
@@ -113,6 +119,10 @@ body.dark {
   --app-card-bg: #1a1f2e;
   --app-hover-bg: #252b3b;
   --app-sidebar-bg: #0d1117;
+  --app-gradient-dark:
+    radial-gradient(120% 140% at 100% 0%, rgba(34, 211, 238, 0.28) 0%, rgba(34, 211, 238, 0) 55%),
+    radial-gradient(90% 120% at 0% 100%, rgba(59, 130, 246, 0.38) 0%, rgba(59, 130, 246, 0) 60%),
+    #0d1117;
   --app-sidebar-text: #e5e7eb;
   --app-sidebar-text-secondary: #9ca3af;
   --app-sidebar-hover: rgba(255, 255, 255, 0.05);

@@ -52,7 +52,7 @@
 
     .title-controls {
         .add-button {
-            --background: var(--app-text-primary);
+            --background: var(--app-gradient-dark);
             --background-hover: var(--app-hover-bg);
             --color: var(--app-background-alt);
             --border-radius: 12px;
@@ -270,7 +270,7 @@
                 align-items: center;
                 justify-content: space-between;
                 padding: 12px;
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                background: var(--app-gradient-brand);
                 border-radius: 10px;
                 margin-bottom: 10px;
 
@@ -476,7 +476,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 12px 16px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--app-gradient-brand);
             border-radius: 10px;
             margin-bottom: 12px;
             box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
@@ -562,7 +562,7 @@
     }
 
     ion-button {
-        --background: var(--app-text-primary);
+        --background: var(--app-gradient-dark);
         --background-hover: var(--app-hover-bg);
         --color: var(--app-background-alt);
         --border-radius: 12px;
@@ -676,7 +676,7 @@
     margin-bottom: 10px;
 
     &.vacation-range {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: var(--app-gradient-brand);
     }
 
     .date-block {

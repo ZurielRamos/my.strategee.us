@@ -190,7 +190,7 @@
                 align-items: center;
                 justify-content: space-between;
                 padding: 12px;
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                background: var(--app-gradient-brand);
                 border-radius: 10px;
                 margin-bottom: 10px;
 
@@ -539,7 +539,7 @@
     margin-bottom: 10px;
 
     &.vacation-range {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: var(--app-gradient-brand);
     }
 
     .date-block {
