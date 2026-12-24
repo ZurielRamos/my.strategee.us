@@ -90,4 +90,59 @@ describe('OnboardingDemoInterceptor', () => {
         http.get('/api/v1/notifications').subscribe();
         httpMock.expectOne('/api/v1/notifications').flush([]);
     });
+
+    describe('perfil', () => {
+        it('agrega contactos de emergencia sin llamar al backend y los lista', (done) => {
+            demo.activate();
+            const dto = { name: 'Juan Pérez', relationship: 'Hermano', phone: '3001112233' };
+
+            http.post<any>('/api/v1/emergency-contacts/my', dto).subscribe(created => {
+                expect(created.name).toBe('Juan Pérez');
+                expect(demo.didWrite('emergency-contact')).toBeTrue();
+                http.get<any[]>('/api/v1/emergency-contacts/my').subscribe(list => {
+                    expect(list.length).toBe(2);
+                    expect(list[list.length - 1].id).toBe(created.id);
+                    done();
+                });
+            });
+        });
+
+        it('no envía al backend la edición de datos de contacto y la registra', (done) => {
+            demo.activate();
+            expect(demo.didWrite('contact-info')).toBeFalse();
+            http.patch('/api/v1/employees/my-contact-info', { phone: '3000000000' }).subscribe(() => {
+                expect(demo.didWrite('contact-info')).toBeTrue();
+                done();
+            });
+        });
+
+        it('elimina contactos solo en memoria', (done) => {
+            demo.activate();
+            http.delete('/api/v1/emergency-contacts/my/910001').subscribe(() => {
+                http.get<any[]>('/api/v1/emergency-contacts/my').subscribe(list => {
+                    expect(list.length).toBe(0);
+                    done();
+                });
+            });
+        });
+
+        it('responde con salud y bitácora de ejemplo', (done) => {
+            demo.activate();
+            http.get<any>('/api/v1/employee-health/my').subscribe(health => {
+                expect(health.bloodType).toBe('O+');
+                http.get<any[]>('/api/v1/employees/my-contact-info/logs').subscribe(logs => {
+                    expect(logs.length).toBe(1);
+                    done();
+                });
+            });
+        });
+
+        it('limpia contactos y escrituras al terminar la práctica', () => {
+            demo.activate();
+            demo.addEmergencyContact({ name: 'X', relationship: 'Y', phone: '3000000000' });
+            demo.deactivate();
+            expect(demo.didWrite('emergency-contact')).toBeFalse();
+            expect(demo.getEmergencyContacts().length).toBe(0);
+        });
+    });
 });

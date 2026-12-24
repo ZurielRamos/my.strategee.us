@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController, PopoverController } from '@ionic/angular/standalone';
 import { driver, Driver, PopoverDOM } from 'driver.js';
 import confetti from 'canvas-confetti';
 import { addIcons } from 'ionicons';
 import {
     sparklesOutline, documentTextOutline, timeOutline, filterOutline, addCircleOutline,
     giftOutline, albumsOutline, airplaneOutline, calendarOutline, calculatorOutline,
-    paperPlaneOutline, checkmarkCircleOutline, notificationsOutline, trophyOutline
+    paperPlaneOutline, checkmarkCircleOutline, notificationsOutline, trophyOutline,
+    personCircleOutline, personOutline, createOutline, saveOutline, alertCircleOutline, peopleOutline, medkitOutline
 } from 'ionicons/icons';
 import { ToastService } from '../../shared/services/toast.service';
 import { OnboardingDemoService } from './onboarding-demo.service';
@@ -15,9 +16,11 @@ import { OnboardingProgressService } from './onboarding-progress.service';
 import { TutorialId } from './onboarding.models';
 import { TourContext, TourStep, TutorialScript } from './onboarding-tour.types';
 import { requestsTutorial } from './tutorials/requests.tutorial';
+import { profileTutorial } from './tutorials/profile.tutorial';
 
 const SCRIPTS: Partial<Record<TutorialId, TutorialScript>> = {
-    requests: requestsTutorial
+    requests: requestsTutorial,
+    profile: profileTutorial
 };
 
 const POLL_MS = 50;
@@ -47,12 +50,16 @@ export class OnboardingTourService {
             el?.click();
             return !!el;
         },
-        isMobile: () => window.innerWidth < 768
+        isMobile: () => window.innerWidth < 768,
+        isVisible: (selector) => this.findVisible(selector) !== null,
+        didWrite: (key) => this.demo.didWrite(key),
+        notify: (message) => { void this.toast.info(message); }
     };
 
     constructor(
         private router: Router,
         private modalCtrl: ModalController,
+        private popoverCtrl: PopoverController,
         private demo: OnboardingDemoService,
         private progress: OnboardingProgressService,
         private toast: ToastService
@@ -60,7 +67,8 @@ export class OnboardingTourService {
         addIcons({
             sparklesOutline, documentTextOutline, timeOutline, filterOutline, addCircleOutline,
             giftOutline, albumsOutline, airplaneOutline, calendarOutline, calculatorOutline,
-            paperPlaneOutline, checkmarkCircleOutline, notificationsOutline, trophyOutline
+            paperPlaneOutline, checkmarkCircleOutline, notificationsOutline, trophyOutline,
+            personCircleOutline, personOutline, createOutline, saveOutline, alertCircleOutline, peopleOutline, medkitOutline
         });
     }
 
@@ -284,6 +292,8 @@ export class OnboardingTourService {
     }
 
     private async dismissOpenModals(): Promise<void> {
+        const popover = await this.popoverCtrl.getTop();
+        if (popover) await popover.dismiss();
         let top = await this.modalCtrl.getTop();
         while (top) {
             await top.dismiss();

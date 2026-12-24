@@ -38,11 +38,11 @@ export const TUTORIALS: TutorialDefinition[] = [
     {
         id: 'profile',
         title: 'Actualizar mis datos',
-        description: 'Mantén tu información personal, de contacto y de salud al día.',
+        description: 'Actualiza tus datos de contacto y agrega contactos de emergencia. Practicas con datos de ejemplo.',
         icon: 'person-circle-outline',
-        durationMinutes: 2,
-        topics: ['Perfil', 'Contactos de emergencia'],
-        available: false
+        durationMinutes: 3,
+        topics: ['Datos de contacto', 'Contactos de emergencia', 'Salud'],
+        available: true
     },
     {
         id: 'password-vault',

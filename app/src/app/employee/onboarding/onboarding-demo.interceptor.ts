@@ -37,7 +37,27 @@ export class OnboardingDemoInterceptor implements HttpInterceptor {
             if (path.endsWith('/compensated-time/my-balance')) return this.demo.getCompensatedBalance();
             if (path.endsWith('/gifted-days/my-balance')) return this.demo.getGiftedDaysBalance();
             if (/\/benefits\/allocations\/[^/]+$/.test(path)) return this.demo.getBenefitAllocations();
+            if (path.endsWith('/emergency-contacts/my')) return this.demo.getEmergencyContacts();
+            if (path.endsWith('/employee-health/my')) return this.demo.getHealth();
+            if (path.endsWith('/employees/my-contact-info/logs')) return this.demo.getContactInfoLogs();
             return undefined;
+        }
+
+        // Perfil: ninguna escritura llega al backend durante la práctica.
+        if (req.method === 'PATCH' && path.endsWith('/employees/my-contact-info')) {
+            this.demo.markWrite('contact-info');
+            return {};
+        }
+        if (req.method === 'POST' && path.endsWith('/emergency-contacts/my')) {
+            return this.demo.addEmergencyContact(req.body as { name: string; relationship: string; phone: string; email?: string });
+        }
+        if (req.method === 'DELETE' && /\/emergency-contacts\/my\/\d+$/.test(path)) {
+            this.demo.removeEmergencyContact(Number(path.split('/').pop()));
+            return null;
+        }
+        if (req.method === 'PUT' && path.endsWith('/employee-health/my')) {
+            this.demo.markWrite('health');
+            return { ...this.demo.getHealth(), ...(req.body as object) };
         }
 
         if (req.method === 'POST' && path.endsWith('/requests')) {

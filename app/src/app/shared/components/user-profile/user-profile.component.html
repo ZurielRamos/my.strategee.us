@@ -1,4 +1,4 @@
-<div [id]="uniqueId" class="user-profile-wrapper">
+<div [id]="uniqueId" class="user-profile-wrapper" data-tour="user-menu">
     <!-- Menu button (mobile only) is handled outside this component in the header -->
 
     <!-- Avatar -->
@@ -54,7 +54,7 @@
                     }
                 }
 
-                <li class="popup-item" (click)="navigateTo('/employee/profile')">
+                <li class="popup-item" data-tour="menu-profile" (click)="navigateTo('/employee/profile')">
                     <ion-icon name="person-outline"></ion-icon>
                     <span>Mi Perfil</span>
                 </li>

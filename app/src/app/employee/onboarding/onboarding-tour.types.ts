@@ -9,6 +9,12 @@ export interface TourContext {
     /** Hace clic en el primer elemento visible que coincida con el selector. */
     click(selector: string): boolean;
     isMobile(): boolean;
+    /** true si hay un elemento visible que coincida con el selector. */
+    isVisible(selector: string): boolean;
+    /** true si el usuario guardó (en modo práctica) la acción identificada con esa clave. */
+    didWrite(key: string): boolean;
+    /** Muestra un aviso breve al usuario sin salir del tutorial. */
+    notify(message: string): void;
 }
 
 /**

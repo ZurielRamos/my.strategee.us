@@ -4,6 +4,9 @@ import { CompensatedTimeBalance } from '../requests/models/compensated-time-bala
 import { GiftedDaysBalance } from '../requests/models/gifted-days-balance.model';
 import { Request, RequestStatus, RequestType } from '../requests/models/request.model';
 import { VacationBalance } from '../requests/models/vacation-balance.model';
+import { EmergencyContact } from '../../shared/models/emergency-contact.model';
+import { EmployeeHealth } from '../../shared/models/employee-health.model';
+import { ContactInfoLog } from '../../admin/employees/services/employees.service';
 
 const DEMO_EMPLOYEE_ID = 'demo-employee';
 
@@ -17,6 +20,9 @@ export class OnboardingDemoService {
     private active = false;
     private createdRequests: Request[] = [];
     private nextId = 900001;
+    private nextContactId = 910100;
+    private contacts: EmergencyContact[] = [];
+    private writes = new Set<string>();
 
     get isActive(): boolean {
         return this.active;
@@ -24,12 +30,82 @@ export class OnboardingDemoService {
 
     activate(): void {
         this.createdRequests = [];
+        this.contacts = this.seedContacts();
+        this.writes.clear();
         this.active = true;
     }
 
     deactivate(): void {
         this.active = false;
         this.createdRequests = [];
+        this.contacts = [];
+        this.writes.clear();
+    }
+
+    /** Registra que el usuario "guardó" algo durante la práctica (para saber si un formulario se envió o se canceló). */
+    markWrite(key: string): void {
+        this.writes.add(key);
+    }
+
+    didWrite(key: string): boolean {
+        return this.writes.has(key);
+    }
+
+    // ---- Perfil
+
+    getEmergencyContacts(): EmergencyContact[] {
+        return [...this.contacts];
+    }
+
+    addEmergencyContact(dto: { name: string; relationship: string; phone: string; email?: string }): EmergencyContact {
+        const contact: EmergencyContact = {
+            id: this.nextContactId++,
+            employeeId: DEMO_EMPLOYEE_ID,
+            name: dto.name,
+            relationship: dto.relationship,
+            phone: dto.phone,
+            email: dto.email || null,
+            createdAt: new Date().toISOString()
+        };
+        this.contacts.push(contact);
+        this.markWrite('emergency-contact');
+        return contact;
+    }
+
+    removeEmergencyContact(id: number): void {
+        this.contacts = this.contacts.filter(c => c.id !== id);
+    }
+
+    getHealth(): EmployeeHealth {
+        return {
+            id: 910200,
+            employeeId: DEMO_EMPLOYEE_ID,
+            bloodType: 'O+',
+            allergies: [{ name: 'Penicilina', detail: 'Urticaria' }],
+            conditions: [{ name: 'Ninguna' }],
+            medications: [{ name: 'Ninguna' }],
+            otherInfo: 'Ninguna'
+        };
+    }
+
+    getContactInfoLogs(): ContactInfoLog[] {
+        return [{
+            id: 'demo-log-1',
+            createdAt: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000).toISOString(),
+            changedBy: 'Tú',
+            fields: [{ field: 'phone', label: 'Teléfono Personal', from: '3001112233', to: '3004445566' }]
+        }];
+    }
+
+    private seedContacts(): EmergencyContact[] {
+        return [{
+            id: 910001,
+            employeeId: DEMO_EMPLOYEE_ID,
+            name: 'María García (ejemplo)',
+            relationship: 'Madre',
+            phone: '3001234567',
+            email: null
+        }];
     }
 
     getVacationBalance(): VacationBalance {

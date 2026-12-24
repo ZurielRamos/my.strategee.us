@@ -122,6 +122,21 @@ export class ProfilePage implements OnInit {
         });
     }
 
+    /** ngOnInit ya carga los datos; el primer ionViewWillEnter no debe repetirlo. */
+    private skipNextEnter = true;
+
+    ionViewWillEnter() {
+        if (this.skipNextEnter) {
+            this.skipNextEnter = false;
+            return;
+        }
+        // Al volver a la página se recargan los datos para no mostrar información desactualizada.
+        this.contactInfoLogs = [];
+        this.showContactLogs = false;
+        this.loadEmergencyContacts();
+        this.loadHealth();
+    }
+
     ngOnInit() {
         this.loadProfile();
         this.loadEmergencyContacts();
