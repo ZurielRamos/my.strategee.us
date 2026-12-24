@@ -12,6 +12,15 @@ import { Role } from '../../authorization/enums/role.enum';
 import { Employee } from '@modules/core/employees/entities/employee.entity';
 import { Session } from '../../authentication/entities/session.entity';
 
+export type OnboardingTutorialStatus = 'COMPLETED' | 'SKIPPED';
+
+export interface OnboardingTutorialProgress {
+    status: OnboardingTutorialStatus;
+    updatedAt: string;
+    /** Primera vez que se completó; no cambia si el usuario repite el tutorial. */
+    completedAt?: string;
+}
+
 @Entity('users')
 export class User {
     @PrimaryGeneratedColumn('uuid')
@@ -29,6 +38,10 @@ export class User {
 
     @Column({ default: true })
     isActive: boolean;
+
+    /** Progreso de tutoriales: { [tutorialId]: { status, completedAt?, skippedAt? } } */
+    @Column({ type: 'json', nullable: true })
+    onboardingProgress: Record<string, OnboardingTutorialProgress> | null;
 
     @Column({ type: 'uuid', nullable: true })
     employeeId: string | null;

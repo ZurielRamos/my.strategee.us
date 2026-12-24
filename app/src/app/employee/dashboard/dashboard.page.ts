@@ -24,6 +24,7 @@ import { Contract, ContractStatus, ContractType, PayrollGroup, SalaryType } from
 import { BenefitAllocation, getBenefitTypeLabel } from '../../admin/employees/models/benefit-allocation.model';
 import { Request, RequestType, RequestStatus } from '../requests/models/request.model';
 import { AuthService } from '../../auth/services/auth.service';
+import { TutorialWidgetComponent } from '../onboarding/components/tutorial-widget/tutorial-widget.component';
 
 @Component({
     selector: 'app-employee-dashboard',
@@ -32,7 +33,7 @@ import { AuthService } from '../../auth/services/auth.service';
     standalone: true,
     imports: [
         IonContent, CommonModule, FormsModule, IonIcon, IonSpinner,
-        IonChip, IonLabel, PageHeaderComponent, InventoryCardComponent
+        IonChip, IonLabel, PageHeaderComponent, InventoryCardComponent, TutorialWidgetComponent
     ]
 })
 export class DashboardPage implements OnInit {

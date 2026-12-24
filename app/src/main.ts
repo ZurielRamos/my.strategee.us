@@ -9,6 +9,7 @@ import { Capacitor } from '@capacitor/core';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { AuthInterceptor } from './app/auth/interceptors/auth.interceptor';
+import { OnboardingDemoInterceptor } from './app/employee/onboarding/onboarding-demo.interceptor';
 
 const isNative = Capacitor.isNativePlatform();
 
@@ -26,6 +27,12 @@ bootstrapApplication(AppComponent, {
     provideIonicAngular(),
     provideRouter(routes, withPreloading(PreloadAllModules)),
     provideHttpClient(withInterceptorsFromDi()),
+    // Debe ir antes que AuthInterceptor: en modo práctica responde sin tocar el backend.
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: OnboardingDemoInterceptor,
+      multi: true,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptor,

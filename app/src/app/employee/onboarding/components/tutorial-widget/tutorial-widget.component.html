@@ -1,0 +1,67 @@
+@if (ready && !expired && !tour.isRunning) {
+    <div class="tw-root" [class.expanded]="expanded">
+        <!-- Card expandida -->
+        @if (expanded) {
+            <section class="tw-card" role="dialog" aria-label="Tutoriales de bienvenida">
+                <header class="tw-header">
+                    <div class="tw-header-top">
+                        <span class="tw-eyebrow"><ion-icon name="sparkles-outline"></ion-icon>Primeros pasos</span>
+                        <button type="button" class="tw-min" aria-label="Minimizar" (click)="toggle()">
+                            <ion-icon name="chevron-down-outline"></ion-icon>
+                        </button>
+                    </div>
+                    <h3>Aprende a usar la plataforma</h3>
+                    <div class="tw-progress" role="progressbar" [attr.aria-valuenow]="percent" aria-valuemin="0" aria-valuemax="100">
+                        <div class="tw-bar"><span [style.width.%]="percent"></span></div>
+                        <span class="tw-count">{{ completedCount }}/{{ availableCount }}</span>
+                    </div>
+                </header>
+
+                <ul class="tw-list">
+                    @for (t of tutorials; track t.id) {
+                        <li class="tw-item"
+                            [class.done]="isCompleted(t)"
+                            [class.soon]="!t.available"
+                            [class.clickable]="t.available"
+                            (click)="start(t)">
+                            <span class="tw-icon">
+                                <ion-icon [name]="isCompleted(t) ? 'checkmark-circle' : t.icon"></ion-icon>
+                            </span>
+                            <span class="tw-text">
+                                <span class="tw-title">{{ t.title }}</span>
+                                <span class="tw-sub">
+                                    @if (!t.available) {
+                                        Próximamente
+                                    } @else if (isCompleted(t)) {
+                                        Completado · toca para repetir
+                                    } @else {
+                                        <ion-icon name="time-outline"></ion-icon>{{ t.durationMinutes }} min · interactivo
+                                    }
+                                </span>
+                            </span>
+                            @if (!t.available) {
+                                <ion-icon class="tw-state" name="lock-closed-outline"></ion-icon>
+                            } @else if (isCompleted(t)) {
+                                <ion-icon class="tw-state ok" name="refresh-outline"></ion-icon>
+                            } @else {
+                                <span class="tw-go">Comenzar</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+        } @else {
+            <!-- Píldora minimizada -->
+            <button type="button" class="tw-pill" [class.pending]="pendingCount > 0" (click)="toggle()">
+                <span class="tw-pill-icon"><ion-icon name="sparkles-outline"></ion-icon></span>
+                <span class="tw-pill-text">
+                    Tutoriales
+                    <small>{{ completedCount }}/{{ availableCount }} completados</small>
+                </span>
+                @if (pendingCount > 0) {
+                    <span class="tw-dot"></span>
+                }
+            </button>
+        }
+    </div>
+}

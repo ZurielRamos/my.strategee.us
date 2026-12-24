@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from './entities/user.entity';
+import { User, OnboardingTutorialProgress, OnboardingTutorialStatus } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { HashingService } from '../hashing/hashing.service';
@@ -121,4 +121,41 @@ export class UsersService {
         await this.usersRepository.save(user);
     }
 
+
+    async getOnboardingProgress(userId: string): Promise<Record<string, OnboardingTutorialProgress>> {
+        const user = await this.usersRepository.findOne({
+            where: { id: userId },
+            select: ['id', 'onboardingProgress'],
+        });
+        if (!user) throw new NotFoundException('Usuario no encontrado');
+        return user.onboardingProgress ?? {};
+    }
+
+    async setOnboardingProgress(
+        userId: string,
+        tutorialId: string,
+        status: OnboardingTutorialStatus,
+    ): Promise<Record<string, OnboardingTutorialProgress>> {
+        const progress = await this.getOnboardingProgress(userId);
+        const now = new Date().toISOString();
+        const previous = progress[tutorialId];
+        const entry: OnboardingTutorialProgress = { status, updatedAt: now };
+        if (status === 'COMPLETED') {
+            // Si el usuario repite el tutorial se conserva la fecha de la primera finalización.
+            entry.completedAt = previous?.completedAt ?? (previous?.status === 'COMPLETED' ? previous.updatedAt : now);
+        }
+        progress[tutorialId] = entry;
+        await this.usersRepository.update(userId, { onboardingProgress: progress });
+        return progress;
+    }
+
+    async resetOnboardingProgress(
+        userId: string,
+        tutorialId: string,
+    ): Promise<Record<string, OnboardingTutorialProgress>> {
+        const progress = await this.getOnboardingProgress(userId);
+        delete progress[tutorialId];
+        await this.usersRepository.update(userId, { onboardingProgress: progress });
+        return progress;
+    }
 }

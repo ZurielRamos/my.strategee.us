@@ -9,7 +9,7 @@
                 <p>Historial de todas tus solicitudes</p>
             </div>
             <div class="title-controls">
-                <ion-button (click)="goToNewRequest()" class="add-button">
+                <ion-button (click)="goToNewRequest()" class="add-button" data-tour="requests-new-btn">
                     <ion-icon slot="start" name="add-outline"></ion-icon>
                     Nueva Solicitud
                 </ion-button>
@@ -17,7 +17,7 @@
         </div>
 
         <!-- Filters & Search -->
-        <div class="filters-container">
+        <div class="filters-container" data-tour="requests-filters">
             <!-- Filters Row -->
             <div class="filters-row">
                 <ion-item lines="none" class="filter-item">
@@ -97,9 +97,9 @@
         <!-- Requests List -->
         @if (!isLoadingRequests || requests.length > 0) {
             @if (requests.length > 0) {
-                <div class="requests-list">
+                <div class="requests-list" data-tour="requests-list">
                     @for (request of requests; track request.id) {
-                        <ion-card class="request-card">
+                        <ion-card class="request-card" [attr.data-tour]="$first ? 'request-first' : null">
                             <!-- Header compacto -->
                             <div class="card-header">
                                 <div class="header-left">

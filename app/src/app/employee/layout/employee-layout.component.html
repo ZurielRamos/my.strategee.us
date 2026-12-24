@@ -10,7 +10,7 @@
                 @for (p of appPages; track p.title) {
                 <ion-menu-toggle auto-hide="false">
                     <ion-item [routerLink]="[p.url]" detail="false" routerLinkActive="selected"
-                        class="menu-item">
+                        class="menu-item" [attr.data-tour]="'nav-' + p.url.split('/').pop()">
                         <ion-icon aria-hidden="true" slot="start" [ios]="p.icon + '-outline'"
                             [md]="p.icon + '-sharp'"></ion-icon>
                         <ion-label>{{ p.title }}</ion-label>

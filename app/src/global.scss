@@ -274,3 +274,7 @@ ion-modal.task-modal {
     line-height: 1.4;
     color: var(--app-text-secondary);
 }
+
+/* Tutorial interactivo (driver.js) */
+@import "driver.js/dist/driver.css";
+@import "./theme/onboarding-tour";
