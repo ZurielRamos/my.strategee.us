@@ -10,7 +10,7 @@
     <form [formGroup]="form">
         <!-- Información importante -->
         <app-alert-box type="info">
-            Solicita permiso por horas para asuntos personales. Debes proponer cómo repondrás el tiempo.
+            Solicita permiso por horas para asuntos personales en un rango de fechas. El horario aplica a cada día del rango. Debes proponer cómo repondrás el tiempo.
         </app-alert-box>
 
         <!-- Confirmación de compromisos -->
@@ -33,12 +33,12 @@
         <!-- Título de sección -->
         <h4 class="section-title">Información del Permiso</h4>
 
-        <!-- Fecha del permiso -->
+        <!-- Rango de fechas del permiso -->
         <app-date-input
             formControlName="date"
-            label="Fecha del Permiso"
-            placeholder="Selecciona fecha"
-            mode="single"
+            label="Fechas del Permiso"
+            placeholder="Selecciona rango de fechas"
+            mode="range"
             [required]="true"
             [minDate]="minDate"
             [maxDate]="maxDate">

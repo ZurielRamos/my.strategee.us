@@ -26,6 +26,10 @@ export class OrdinaryPermissionStrategy implements IRequestStrategy {
             throw new BadRequestException('La fecha/hora de salida debe ser anterior a la de regreso.');
         }
 
+        if (dto.startDate && dto.endDate && new Date(dto.startDate) > new Date(dto.endDate)) {
+            throw new BadRequestException('La fecha de inicio debe ser anterior o igual a la fecha de fin.');
+        }
+
         // Nota: Ya NO lanzamos error si isUpToDate es false. 
         // Se permite pasar, pero el dato queda guardado para que el aprobador lo vea.
     }
@@ -42,10 +46,21 @@ export class OrdinaryPermissionStrategy implements IRequestStrategy {
         const diffMs = end.getTime() - start.getTime();
 
         // Convertir a horas (con decimales para mayor precisión, ej: 1.5 horas)
-        const durationHours = diffMs / (1000 * 60 * 60);
+        const hoursPerDay = diffMs / (1000 * 60 * 60);
+
+        // Días del rango (inclusive). Sin rango, es un solo día.
+        let days = 1;
+        if (details.startDate && details.endDate) {
+            const s = new Date(details.startDate + 'T00:00:00Z');
+            const e = new Date(details.endDate + 'T00:00:00Z');
+            days = Math.round((e.getTime() - s.getTime()) / 86400000) + 1;
+        }
+        const durationHours = hoursPerDay * days;
 
         return {
             ...details,
+            days,
+            hoursPerDay: parseFloat(hoursPerDay.toFixed(2)),
             // Guardamos el cálculo con 2 decimales para limpieza visual
             durationHours: parseFloat(durationHours.toFixed(2))
         };

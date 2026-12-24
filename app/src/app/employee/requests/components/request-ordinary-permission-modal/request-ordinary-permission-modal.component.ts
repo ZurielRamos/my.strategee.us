@@ -98,17 +98,23 @@ export class RequestOrdinaryPermissionModalComponent implements OnInit {
             
             const formValue = this.form.value;
             
-            // Combinar fecha con horas
-            const selectedDate = new Date(formValue.date);
+            // Combinar rango de fechas con horas
+            const dateRange = formValue.date;
+            if (!dateRange?.startDate || !dateRange?.endDate) {
+                this.toastService.error('Debes seleccionar un rango de fechas');
+                this.isSubmitting = false;
+                return;
+            }
+            const startDate = new Date(dateRange.startDate);
+            const endDate = new Date(dateRange.endDate);
             const [startHours, startMinutes] = formValue.startTime.split(':').map(Number);
             const [endHours, endMinutes] = formValue.endTime.split(':').map(Number);
-            
-            const exitDateTime = new Date(selectedDate);
+            // El horario aplica a cada día; exit/return describen el primer día
+            const exitDateTime = new Date(startDate);
             exitDateTime.setHours(startHours, startMinutes, 0, 0);
-            
-            const returnDateTime = new Date(selectedDate);
+            const returnDateTime = new Date(startDate);
             returnDateTime.setHours(endHours, endMinutes, 0, 0);
-            
+
             // Validar que la hora de salida sea anterior a la de regreso
             if (exitDateTime >= returnDateTime) {
                 this.toastService.error('La hora de inicio debe ser anterior a la hora de fin');
@@ -133,6 +139,8 @@ export class RequestOrdinaryPermissionModalComponent implements OnInit {
                     isUpToDate: formValue.isUpToDate,
                     exitDateTime: exitDateTime.toISOString(),
                     returnDateTime: returnDateTime.toISOString(),
+                    startDate: this.toLocalDateString(startDate),
+                    endDate: this.toLocalDateString(endDate),
                     reason: formValue.reason.trim(),
                     makeupProposal: formValue.makeupProposal.trim()
                 }
@@ -159,6 +167,13 @@ export class RequestOrdinaryPermissionModalComponent implements OnInit {
                 }
             });
         }
+    }
+
+    private toLocalDateString(date: Date): string {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
     }
 
     onDismiss() {
