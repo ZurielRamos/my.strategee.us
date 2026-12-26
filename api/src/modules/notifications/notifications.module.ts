@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { SmarterModule } from '@modules/infrastructure/smarter/smarter.module';
 import { Notification } from './entities/notification.entity';
 import { DeviceToken } from './entities/device-token.entity';
 import { Request } from '@modules/operations/requests/entities/request.entity';
@@ -17,6 +18,7 @@ import { TokenCleanupScheduler } from './schedulers/token-cleanup.scheduler';
 
 @Module({
     imports: [
+        SmarterModule,
         TypeOrmModule.forFeature([Notification, DeviceToken, Request, Employee, EmployeeSettings]),
     ],
     providers: [

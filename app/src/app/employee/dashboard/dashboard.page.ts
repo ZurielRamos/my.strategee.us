@@ -18,13 +18,17 @@ import { EnergyzeDaysService } from '../../shared/services/energyze-days.service
 import { GiftedDaysService } from '../requests/services/gifted-days.service';
 import { EmployeesService } from '../../admin/employees/services/employees.service';
 import { RequestsService } from '../requests/services/requests.service';
+import { environment } from '../../../environments/environment';
 import { IdoService, IdoResponse } from '../services/ido.service';
 import { ContractsService } from '../../admin/employees/services/contracts.service';
 import { Contract, ContractStatus, ContractType, PayrollGroup, SalaryType } from '../../admin/employees/models/contract.model';
 import { BenefitAllocation, getBenefitTypeLabel } from '../../admin/employees/models/benefit-allocation.model';
 import { Request, RequestType, RequestStatus } from '../requests/models/request.model';
 import { AuthService } from '../../auth/services/auth.service';
+import { Router } from '@angular/router';
 import { TutorialWidgetComponent } from '../onboarding/components/tutorial-widget/tutorial-widget.component';
+import { OnboardingGateService } from '../onboarding/onboarding-gate.service';
+import { OnboardingTourService } from '../onboarding/onboarding-tour.service';
 
 @Component({
     selector: 'app-employee-dashboard',
@@ -54,6 +58,7 @@ export class DashboardPage implements OnInit {
     isLoadingEnergyzeDays = true;
     isLoadingGiftedDays = true;
     isLoadingIdo = true;
+    isProduction = environment.production;
     isLoadingContract = true;
     
     benefitsCount = 0;
@@ -72,7 +77,10 @@ export class DashboardPage implements OnInit {
         private idoService: IdoService,
         private authService: AuthService,
         private employeesService: EmployeesService,
-        private contractsService: ContractsService
+        private contractsService: ContractsService,
+        private router: Router,
+        private onboardingGate: OnboardingGateService,
+        private onboardingTour: OnboardingTourService
     ) {
         addIcons({ 
             documentTextOutline, giftOutline, calendarOutline, timeOutline, flashOutline,
@@ -103,6 +111,18 @@ export class DashboardPage implements OnInit {
             this.isLoadingIdo = false;
             this.isLoadingContract = false;
         }
+    }
+
+    /** Si el tutorial obligatorio está pendiente, se abre solo (una vez por sesión) con su mensaje de bienvenida. */
+    async ionViewDidEnter() {
+        const tutorialId = this.onboardingGate.mandatoryId;
+        if (!tutorialId || this.onboardingTour.isRunning) return;
+        if (!(await this.onboardingGate.isLocked())) return;
+        if (!this.onboardingGate.consumeAutoStart()) return;
+
+        await new Promise(resolve => setTimeout(resolve, 500)); // deja que el dashboard termine de pintar
+        if (this.onboardingTour.isRunning || !this.router.url.startsWith('/employee/dashboard')) return;
+        void this.onboardingTour.start(tutorialId);
     }
 
     ionViewWillEnter() {

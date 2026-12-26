@@ -1,0 +1,575 @@
+[
+  {
+    "name": "ms_invitacion_registro",
+    "language": "es",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "IMAGE",
+        "example": {
+          "header_handle": [
+            "__SUBIR__images/ms_invitacion_registro.png"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "Hola 👋\n\nStrategee Group te invita a completar tu registro como colaborador en *My Strategee*.\n\nTendrás que diligenciar tus datos personales y aceptar los términos de uso. Toma *unos 5 minutos*.\n\n_Si no esperabas esta invitación, ignora este mensaje._"
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Completar mi registro",
+            "url": "https://my.strategee.us/registro/{{1}}",
+            "example": [
+              "https://my.strategee.us/registro/a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ms_registro_recibido",
+    "language": "es",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "IMAGE",
+        "example": {
+          "header_handle": [
+            "__SUBIR__images/ms_registro_recibido.png"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "¡Gracias, *{{1}}*! ✅\n\nRecibimos tu registro y el equipo de Recursos Humanos lo está revisando.\n\nCuando sea aprobado, te escribiremos por este mismo chat con los pasos para activar tu cuenta.",
+        "example": {
+          "body_text": [
+            [
+              "María"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      }
+    ]
+  },
+  {
+    "name": "ms_bienvenida_contrasena",
+    "language": "es",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "IMAGE",
+        "example": {
+          "header_handle": [
+            "__SUBIR__images/ms_bienvenida_contrasena.png"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "¡Hola, *{{1}}*! 🎉\n\nTu cuenta en *My Strategee* ya está lista. Desde la app gestionas tus solicitudes, vacaciones, capacitaciones y más.\n\nPara activarla, crea tu contraseña con el botón de abajo. El enlace es personal y vence en *24 horas*.\n\n_Si no esperabas este mensaje, ignóralo._",
+        "example": {
+          "body_text": [
+            [
+              "María"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Crear mi contraseña",
+            "url": "https://my.strategee.us/auth/set-password?token={{1}}",
+            "example": [
+              "https://my.strategee.us/auth/set-password?token=f3a9c1d2e4b5a6978877665544332211f3a9c1d2e4b5a697"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ms_restablecer_contrasena",
+    "language": "es",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "IMAGE",
+        "example": {
+          "header_handle": [
+            "__SUBIR__images/ms_restablecer_contrasena.png"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "Hola, *{{1}}*.\n\nRecibimos una solicitud para restablecer la contraseña de tu cuenta en *My Strategee*.\n\nUsa el botón para elegir una nueva. El enlace vence en *1 hora* y solo funciona una vez.\n\n🔒 Si no fuiste tú, ignora este mensaje: tu contraseña actual no cambiará. Nunca compartas este enlace.",
+        "example": {
+          "body_text": [
+            [
+              "María"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Restablecer contraseña",
+            "url": "https://my.strategee.us/auth/reset-password?token={{1}}",
+            "example": [
+              "https://my.strategee.us/auth/reset-password?token=9d8c7b6a5f4e3d2c1b0a99887766554433221100aabbccdd"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ms_contrasena_actualizada",
+    "language": "es",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "IMAGE",
+        "example": {
+          "header_handle": [
+            "__SUBIR__images/ms_contrasena_actualizada.png"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "Hola, *{{1}}*.\n\nTe confirmamos que la contraseña de tu cuenta en *My Strategee* se cambió correctamente el *{{2}}*.\n\n🔐 Si no fuiste tú, restablécela de inmediato y avisa a tu administrador.",
+        "example": {
+          "body_text": [
+            [
+              "María",
+              "12 de marzo, 3:45 p. m."
+            ]
+          ]
+        }
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Restablecer contraseña",
+            "url": "https://my.strategee.us/auth/forgot-password"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ms_solicitud_aprobada",
+    "language": "es",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "IMAGE",
+        "example": {
+          "header_handle": [
+            "__SUBIR__images/ms_solicitud_aprobada.png"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "¡Buenas noticias, *{{1}}*! 🎉\n\nTu solicitud de *{{2}}* fue *aprobada*.\n\n💬 *Comentario de quien la revisó:*\n_{{3}}_\n\nEn la app encuentras el detalle y el historial.",
+        "example": {
+          "body_text": [
+            [
+              "María",
+              "vacaciones",
+              "Disfruta tu descanso"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Ver mis solicitudes",
+            "url": "https://my.strategee.us/employee/{{1}}",
+            "example": [
+              "https://my.strategee.us/employee/requests"
+            ]
+          },
+          {
+            "type": "URL",
+            "text": "Nueva solicitud",
+            "url": "https://my.strategee.us/employee/requests/new"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ms_solicitud_rechazada",
+    "language": "es",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "IMAGE",
+        "example": {
+          "header_handle": [
+            "__SUBIR__images/ms_solicitud_rechazada.png"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "Hola, *{{1}}*.\n\nTu solicitud de *{{2}}* no fue aprobada en esta ocasión.\n\n💬 *Motivo:*\n_{{3}}_\n\nSi hace falta, puedes crear una nueva solicitud con los ajustes necesarios.",
+        "example": {
+          "body_text": [
+            [
+              "María",
+              "vacaciones",
+              "Las fechas coinciden con el cierre del proyecto"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Ver mis solicitudes",
+            "url": "https://my.strategee.us/employee/{{1}}",
+            "example": [
+              "https://my.strategee.us/employee/requests"
+            ]
+          },
+          {
+            "type": "URL",
+            "text": "Nueva solicitud",
+            "url": "https://my.strategee.us/employee/requests/new"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ms_solicitud_cancelada",
+    "language": "es",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "IMAGE",
+        "example": {
+          "header_handle": [
+            "__SUBIR__images/ms_solicitud_cancelada.png"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "Hola, *{{1}}*.\n\nTu solicitud de *{{2}}* fue *cancelada*.\n\nNo requiere ninguna acción de tu parte. Si fue un error, puedes registrar una nueva en cualquier momento.",
+        "example": {
+          "body_text": [
+            [
+              "María",
+              "vacaciones"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Ver mis solicitudes",
+            "url": "https://my.strategee.us/employee/{{1}}",
+            "example": [
+              "https://my.strategee.us/employee/requests"
+            ]
+          },
+          {
+            "type": "URL",
+            "text": "Nueva solicitud",
+            "url": "https://my.strategee.us/employee/requests/new"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ms_capacitacion_nueva",
+    "language": "es",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "IMAGE",
+        "example": {
+          "header_handle": [
+            "__SUBIR__images/ms_capacitacion_nueva.png"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "Hola, *{{1}}*.\n\nTienes una nueva capacitación disponible en My Strategee:\n\n📚 *{{2}}*\n\nTómala a tu ritmo desde la sección *Capacitaciones*.",
+        "example": {
+          "body_text": [
+            [
+              "María",
+              "Seguridad de la información"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Ir a capacitaciones",
+            "url": "https://my.strategee.us/employee/{{1}}",
+            "example": [
+              "https://my.strategee.us/employee/trainings"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ms_capacitacion_obligatoria",
+    "language": "es",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "IMAGE",
+        "example": {
+          "header_handle": [
+            "__SUBIR__images/ms_capacitacion_obligatoria.png"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "Hola, *{{1}}*.\n\n⚠️ Tienes una capacitación *obligatoria* pendiente:\n\n📚 *{{2}}*\n\nDebes completarla para continuar usando la aplicación. Fecha límite: *{{3}}*.\n\nSolo toma unos minutos.",
+        "example": {
+          "body_text": [
+            [
+              "María",
+              "Seguridad de la información",
+              "30 de marzo"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Completar ahora",
+            "url": "https://my.strategee.us/employee/{{1}}",
+            "example": [
+              "https://my.strategee.us/employee/trainings"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ms_documento_listo",
+    "language": "es",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "DOCUMENT",
+        "example": {
+          "header_handle": [
+            "__SUBIR__Carta_laboral.pdf"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "Hola, *{{1}}*.\n\nTu *{{2}}* ya está lista y va adjunta a este mensaje en PDF.\n\nTambién puedes consultarla cuando quieras desde *Mis solicitudes*.",
+        "example": {
+          "body_text": [
+            [
+              "María",
+              "carta laboral"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Ver mis solicitudes",
+            "url": "https://my.strategee.us/employee/{{1}}",
+            "example": [
+              "https://my.strategee.us/employee/requests"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ms_feliz_cumpleanos",
+    "language": "es",
+    "category": "MARKETING",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "IMAGE",
+        "example": {
+          "header_handle": [
+            "__SUBIR__images/ms_feliz_cumpleanos.png"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "🎂 ¡Feliz cumpleaños, *{{1}}*!\n\nTodo el equipo de Strategee Group te desea un día lleno de alegría.\n\nRecuerda que puedes solicitar tu *día de cumpleaños* desde la app.",
+        "example": {
+          "body_text": [
+            [
+              "María"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Solicitar mi día",
+            "url": "https://my.strategee.us/employee/requests/new"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ms_alerta_ido",
+    "language": "es",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "IMAGE",
+        "example": {
+          "header_handle": [
+            "__SUBIR__images/ms_alerta_ido.png"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "Hola, *{{1}}*.\n\nTu IDO actual es *{{2}}%* y el límite requerido para tu cargo es *{{3}}%*.\n\nTe recomendamos revisar tus indicadores para volver a cumplir el requisito.",
+        "example": {
+          "body_text": [
+            [
+              "María",
+              "82",
+              "85"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Ver mi IDO",
+            "url": "https://my.strategee.us/employee/{{1}}",
+            "example": [
+              "https://my.strategee.us/employee/dashboard"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

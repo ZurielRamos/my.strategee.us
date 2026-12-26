@@ -1,4 +1,7 @@
 /** Utilidades que el servicio del tour expone a los guiones de cada tutorial. */
+/** Con qué solicitud se practica según lo que el empleado puede pedir en la plataforma. */
+export type PracticeKind = 'vacation' | 'gifted' | 'permission';
+
 export interface TourContext {
     /** Ruta actual sin query params. */
     currentPath(): string;
@@ -15,6 +18,12 @@ export interface TourContext {
     didWrite(key: string): boolean;
     /** Muestra un aviso breve al usuario sin salir del tutorial. */
     notify(message: string): void;
+    /** Nombre del usuario, o cadena vacía si no se conoce. */
+    firstName(): string;
+    /** true si el tutorial en curso es obligatorio para seguir usando la plataforma. */
+    isMandatory(): boolean;
+    /** Tipo de solicitud con el que se practica (vacaciones, días obsequiados o permiso). */
+    practiceKind(): PracticeKind;
 }
 
 /**

@@ -1,13 +1,60 @@
-<ion-modal [isOpen]="isOpen" (didDismiss)="onDismiss()">
-  <ng-template>
-    <ion-datetime
-      presentation="time"
-      [value]="value"
-      (ionChange)="onTimeChange($event)"
-      locale="es-ES"
-      [showDefaultButtons]="true"
-      [cancelText]="cancelText"
-      [doneText]="doneText">
-    </ion-datetime>
-  </ng-template>
-</ion-modal>
+@if (isDesktop) {
+  <ion-popover
+    #popover
+    class="desktop-time-popover"
+    [isOpen]="isOpen"
+    [event]="anchorEvent"
+    reference="trigger"
+    side="bottom"
+    alignment="start"
+    [arrow]="false"
+    (willPresent)="onPresent()"
+    (didPresent)="onDidPresent($any(popover).el)"
+    (didDismiss)="onDismiss()">
+    <ng-template>
+      <div class="desktop-time-picker">
+        <div class="time-columns">
+          <div class="time-column">
+            <div class="column-title">Hora</div>
+            <div class="column-list">
+              @for (h of hours; track h) {
+                <button type="button" class="time-option" [class.selected]="h === selectedHour"
+                  (click)="selectedHour = h">{{ h }}</button>
+              }
+            </div>
+          </div>
+          <div class="time-column">
+            <div class="column-title">Min</div>
+            <div class="column-list">
+              @for (m of minuteOptions; track m) {
+                <button type="button" class="time-option" [class.selected]="m === selectedMinute"
+                  (click)="selectedMinute = m">{{ m }}</button>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="time-actions">
+          <span class="time-preview">{{ selectedHour }}:{{ selectedMinute }}</span>
+          <div class="buttons">
+            <button type="button" class="btn-cancel" (click)="onDismiss()">{{ cancelText }}</button>
+            <button type="button" class="btn-confirm" (click)="confirmDesktop()">{{ doneText }}</button>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </ion-popover>
+} @else {
+  <ion-modal [isOpen]="isOpen" (didDismiss)="onDismiss()">
+    <ng-template>
+      <ion-datetime
+        presentation="time"
+        [value]="value"
+        (ionChange)="onTimeChange($event)"
+        locale="es-ES"
+        [showDefaultButtons]="true"
+        [cancelText]="cancelText"
+        [doneText]="doneText">
+      </ion-datetime>
+    </ng-template>
+  </ion-modal>
+}

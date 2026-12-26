@@ -11,7 +11,7 @@
                 <p>Tus tableros, sincronizados con Google Tasks. Arrastra las tarjetas entre listas.</p>
             </div>
             @if (board && !isRecapBoard) {
-                <ion-button class="new-task-button" (click)="openTask()">
+                <ion-button class="new-task-button" (click)="openTask()" data-tour="task-new">
                     <ion-icon slot="start" name="add-outline"></ion-icon>
                     Nueva tarea
                 </ion-button>
@@ -19,9 +19,9 @@
         </div>
 
         <!-- Selector de tableros -->
-        <nav class="board-tabs" aria-label="Tableros">
+        <nav class="board-tabs" aria-label="Tableros" data-tour="task-boards">
             @for (b of boards; track b.id) {
-                <button type="button" class="board-tab" [class.active]="b.id === board?.id" (click)="selectBoard(b)">
+                <button type="button" class="board-tab" [attr.data-board-type]="b.type" [class.active]="b.id === board?.id" (click)="selectBoard(b)">
                     @if (b.type === 'recapmeeting') {
                         <ion-icon name="clipboard-outline"></ion-icon>
                     } @else if (!b.isOwner || b.isShared) {
@@ -114,6 +114,7 @@
                             @for (task of columns[list.id] ?? []; track task.id) {
                                 <article
                                     class="task-card"
+                                    [attr.data-task-id]="task.id"
                                     cdkDrag
                                     [cdkDragData]="task"
                                     [cdkDragDisabled]="isUpdating(task)"

@@ -1,7 +1,27 @@
 @if (ready && !expired && !tour.isRunning) {
     <div class="tw-root" [class.expanded]="expanded">
-        <!-- Card expandida -->
-        @if (expanded) {
+        <!-- Tutorial obligatorio pendiente -->
+        @if (locked && mandatoryTutorial; as mandatory) {
+            <section class="tw-card tw-locked" role="dialog" aria-label="Tutorial obligatorio">
+                <header class="tw-header">
+                    <div class="tw-header-top">
+                        <span class="tw-eyebrow"><ion-icon name="lock-closed-outline"></ion-icon>Obligatorio</span>
+                    </div>
+                    <h3>Un paso antes de empezar</h3>
+                </header>
+                <div class="tw-locked-body">
+                    <p>
+                        Completa el tutorial <strong>{{ mandatory.title }}</strong> para desbloquear el resto de la plataforma.
+                        Dura unos {{ mandatory.durationMinutes }} minutos y practicas con datos de ejemplo.
+                    </p>
+                    <button type="button" class="tw-cta" (click)="start(mandatory)">
+                        <ion-icon name="play-circle"></ion-icon>
+                        Comenzar tutorial
+                    </button>
+                </div>
+            </section>
+        } @else if (expanded) {
+            <!-- Card expandida -->
             <section class="tw-card" role="dialog" aria-label="Tutoriales de bienvenida">
                 <header class="tw-header">
                     <div class="tw-header-top">

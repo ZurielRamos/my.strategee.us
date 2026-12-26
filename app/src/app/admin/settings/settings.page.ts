@@ -62,6 +62,7 @@ export interface ApiKey {
     lastUsedAt?: Date;
 }
 
+import { WhatsappNotificationsSettingsComponent } from './components/whatsapp-notifications-settings/whatsapp-notifications-settings.component';
 import { NumericOnlyDirective } from '../../shared/directives/numeric-only.directive';
 
 @Component({
@@ -89,7 +90,8 @@ import { NumericOnlyDirective } from '../../shared/directives/numeric-only.direc
         IonSelect,
         IonSelectOption,
         PageHeaderComponent,
-        PageTitleComponent
+        PageTitleComponent,
+        WhatsappNotificationsSettingsComponent
     ]
 })
 export class AdminSettingsPage implements OnInit {
@@ -110,10 +112,6 @@ export class AdminSettingsPage implements OnInit {
     passwordExpirationDays = 90;
 
     // WhatsApp Settings
-    whatsappApiUrl = '';
-    whatsappApiKey = '';
-    whatsappNotificationDeviceId = '';
-    whatsappLoading = false;
     whatsappDevices: WhatsappDevice[] = [];
 
     // Bahamas Settings
@@ -170,7 +168,6 @@ export class AdminSettingsPage implements OnInit {
 
     ngOnInit() {
         this.loadSettings();
-        this.loadWhatsappConfig();
         this.loadWhatsappDevices();
         this.loadBahamasConfig();
         this.loadApiKeys();
@@ -269,49 +266,6 @@ export class AdminSettingsPage implements OnInit {
     }
 
     // ===================== WhatsApp =====================
-
-    loadWhatsappConfig() {
-        this.whatsappService.getConfig().subscribe({
-            next: (config) => {
-                if (config) {
-                    this.whatsappApiUrl = config.apiUrl;
-                    this.whatsappApiKey = config.apiKey;
-                    this.whatsappNotificationDeviceId = config.notificationDeviceId || '';
-                }
-            },
-            error: (error) => {
-                console.error('Error loading WhatsApp config:', error);
-            }
-        });
-    }
-
-    saveWhatsappConfig() {
-        if (!this.whatsappApiUrl || !this.whatsappApiKey) {
-            this.toastService.show({ message: 'Complete todos los campos de WhatsApp', type: 'warning' });
-            return;
-        }
-
-        this.whatsappLoading = true;
-        this.whatsappService.updateConfig({
-            apiUrl: this.whatsappApiUrl,
-            apiKey: this.whatsappApiKey,
-            notificationDeviceId: this.whatsappNotificationDeviceId || undefined
-        }).subscribe({
-            next: () => {
-                this.toastService.show({ message: 'Configuración de WhatsApp guardada', type: 'success' });
-                this.whatsappLoading = false;
-            },
-            error: (error) => {
-                console.error('Error saving WhatsApp config:', error);
-                this.toastService.show({ message: 'Error al guardar la configuración de WhatsApp', type: 'error' });
-                this.whatsappLoading = false;
-            }
-        });
-    }
-
-    goToWhatsappDevices() {
-        this.router.navigate(['/admin/settings/whatsapp-devices']);
-    }
 
     loadWhatsappDevices() {
         this.whatsappService.getDevices().subscribe({

@@ -17,6 +17,7 @@ import {
     clipboardOutline, clipboardSharp,
     checkboxOutline, checkboxSharp
 } from 'ionicons/icons';
+import { environment } from '../../../environments/environment';
 import { UserProfileComponent } from '../../shared/components/user-profile/user-profile.component';
 
 @Component({
@@ -31,6 +32,9 @@ import { UserProfileComponent } from '../../shared/components/user-profile/user-
     ]
 })
 export class EmployeeLayoutComponent {
+    // Opciones ocultas en producción mientras no estén habilitadas
+    private readonly hiddenInProd = ['/employee/calendar', '/employee/minutes'];
+
     public appPages: Array<{ title: string; url: string; icon: string; badge?: string }> = [
         { title: 'Dashboard', url: '/employee/dashboard', icon: 'grid' },
         { title: 'Solicitudes', url: '/employee/requests', icon: 'document-text' },
@@ -40,7 +44,7 @@ export class EmployeeLayoutComponent {
         { title: 'Capacitaciones', url: '/employee/trainings', icon: 'school' },
         { title: 'Password Vault', url: '/employee/password-vault', icon: 'key' },
         { title: 'Ajustes', url: '/employee/settings', icon: 'settings' }
-    ];
+    ].filter(p => !environment.production || !this.hiddenInProd.includes(p.url));
 
     constructor() {
         addIcons({

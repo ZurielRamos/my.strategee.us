@@ -31,3 +31,102 @@ ion-modal {
     }
   }
 }
+
+ion-popover.desktop-time-popover {
+  --width: 240px;
+  --background: var(--app-card-bg, #fff);
+  --backdrop-opacity: 0;
+  --box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.08);
+
+  &::part(content) {
+    border-radius: 12px;
+    margin-top: 4px;
+  }
+}
+
+.desktop-time-picker {
+  padding: 12px;
+
+  .time-columns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .time-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .column-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--app-text-secondary, #7b7f84);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .column-list {
+    height: 216px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    border-radius: 8px;
+    background: var(--app-hover-bg, #f4f5f7);
+    padding: 4px;
+  }
+
+  .time-option {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--app-text-primary, #222);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 0;
+    border-radius: 6px;
+    cursor: pointer;
+
+    &:hover { background: rgba(33, 150, 243, 0.12); }
+    &.selected { background: #2196f3; color: #fff; font-weight: 700; }
+  }
+
+  .time-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+
+  .time-preview {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--app-text-primary, #222);
+  }
+
+  .buttons {
+    display: flex;
+    gap: 4px;
+
+    button {
+      border: 0;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-cancel {
+      background: transparent;
+      color: var(--app-text-secondary, #7b7f84);
+      &:hover { background: rgba(0, 0, 0, 0.05); }
+    }
+    .btn-confirm {
+      background: #2196f3;
+      color: #fff;
+      &:hover { background: #1976d2; }
+    }
+  }
+}

@@ -32,6 +32,12 @@ export class OnboardingProgressService {
         }
     }
 
+    /** true si el progreso del usuario actual ya se cargó desde el backend. */
+    hasLoadedForCurrentUser(): boolean {
+        const userId = this.authService.getCurrentUser()?.id ?? null;
+        return !!userId && this.loadedForUserId === userId;
+    }
+
     getStatus(id: TutorialId): TutorialStatus {
         return this.progressSubject.value[id]?.status ?? 'PENDING';
     }

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { NotificationsService } from '../notifications.service';
 import { RequestStatusChangedEvent } from '../interfaces/request-status-changed-event.interface';
+import { REQUEST_TYPE_LABELS } from '../notification-template-keys';
 import { NotificationType } from '../enums/notification-type.enum';
 import { RequestType } from '@modules/operations/requests/enums/request-type.enum';
 import { RequestStatus } from '@modules/operations/requests/enums/request-status.enum';
@@ -49,24 +50,7 @@ export class RequestStatusListener {
         previousStatus: RequestStatus,
         newStatus: RequestStatus
     ): string {
-        // Mapeo de tipos de solicitud a nombres legibles en español
-        const requestTypeNames: Record<RequestType, string> = {
-            [RequestType.VACATION]: 'vacaciones',
-            [RequestType.DOCUMENT]: 'documento',
-            [RequestType.MEETING]: 'reunión',
-            [RequestType.BENEFIT]: 'beneficio',
-            [RequestType.BIRTHDAY]: 'cumpleaños',
-            [RequestType.ORDINARY_PERMISSION]: 'permiso ordinario',
-            [RequestType.SICK_LEAVE]: 'incapacidad médica',
-            [RequestType.MEDICAL_APPOINTMENT]: 'cita médica',
-            [RequestType.COMPENSATED_TIME_ACCUMULATION]: 'acumulación de tiempo compensado',
-            [RequestType.COMPENSATED_TIME_USAGE]: 'uso de tiempo compensado',
-            [RequestType.ENERGYZE_DAY_ACCUMULATION]: 'acumulación de día Energyze',
-            [RequestType.ENERGYZE_DAY_USAGE]: 'uso de día Energyze',
-            [RequestType.GIFTED_DAY_USAGE]: 'días obsequiados por servicios',
-        };
-
-        const requestName = requestTypeNames[requestType] || 'solicitud';
+        const requestName = REQUEST_TYPE_LABELS[requestType] || 'solicitud';
 
         // Generar mensaje según el nuevo estado
         switch (newStatus) {

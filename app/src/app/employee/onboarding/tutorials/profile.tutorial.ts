@@ -22,11 +22,16 @@ const whenFormClosed = (writeKey: string, retryStepId: string): NonNullable<Tour
         return ctx.didWrite(writeKey) ? 'next' : retryStepId;
     };
 
-/** Vigila mientras el formulario está abierto; si se cierra sin continuar, vuelve al paso indicado. */
-const whileFormOpen = (retryStepId: string, onTick?: () => void): NonNullable<TourStep['advanceWhen']> =>
+/**
+ * Vigila mientras el formulario está abierto. Si se cierra antes de pulsar "Continuar":
+ * - el usuario guardó directamente → salta al paso del resultado (`savedStepId`);
+ * - el usuario canceló → vuelve al botón que abre el formulario (`retryStepId`).
+ */
+const whileFormOpen = (writeKey: string, savedStepId: string, retryStepId: string): NonNullable<TourStep['advanceWhen']> =>
     async (ctx, cancelled) => {
-        const closed = await ctx.waitUntil(() => { onTick?.(); return !modalOpen(); }, cancelled, 600000);
-        return closed ? retryStepId : 'stay';
+        const closed = await ctx.waitUntil(() => !modalOpen(), cancelled, 600000);
+        if (!closed) return 'stay';
+        return ctx.didWrite(writeKey) ? savedStepId : retryStepId;
     };
 
 export function profileTutorial(): TourStep[] {
@@ -129,7 +134,7 @@ export function profileTutorial(): TourStep[] {
                 state.edited = false;
                 document.addEventListener('input', markEdited, true);
                 try {
-                    return await whileFormOpen('edit-contact')(ctx, cancelled);
+                    return await whileFormOpen('contact-info', 'contact-logs', 'edit-contact')(ctx, cancelled);
                 } finally {
                     document.removeEventListener('input', markEdited, true);
                 }
@@ -201,7 +206,7 @@ export function profileTutorial(): TourStep[] {
                 }
                 return undefined;
             },
-            advanceWhen: whileFormOpen('add-contact')
+            advanceWhen: whileFormOpen('emergency-contact', 'contact-created', 'add-contact')
         },
         {
             id: 'save-new-contact',

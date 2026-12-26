@@ -1,5 +1,5 @@
 <div class="time-input-container">
-    <ion-item lines="none" button (click)="toggleTimePicker()" [disabled]="disabled">
+    <ion-item #anchorItem lines="none" button (click)="toggleTimePicker()" [disabled]="disabled">
         <ion-label position="stacked">
             {{ label }}
             @if (required) {
@@ -22,6 +22,7 @@
     <app-time-picker
         [isOpen]="showTimePicker"
         [value]="value"
+        [anchor]="$any(anchorItem).el"
         (timeSelected)="onTimeSelected($event)"
         (dismissed)="onDismissed()">
     </app-time-picker>

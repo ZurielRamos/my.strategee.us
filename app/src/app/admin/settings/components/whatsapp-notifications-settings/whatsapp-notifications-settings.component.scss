@@ -1,0 +1,34 @@
+.wa-card {
+    background: var(--app-card-bg);
+    border-radius: 20px;
+    box-shadow: 0 2px 8px var(--app-shadow);
+    margin: 0;
+
+    ion-card-header { padding: 24px 24px 8px; }
+    ion-card-title { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 600; }
+    ion-card-content { padding: 8px 24px 24px; }
+}
+
+.wa-description { color: var(--ion-color-medium); font-size: 14px; margin: 0 0 16px; }
+.wa-section { margin: 24px 0 12px; font-size: 16px; font-weight: 600; }
+
+.wa-item {
+    --background: transparent;
+    --padding-start: 0;
+    --padding-end: 0;
+    --inner-padding-end: 0;
+    margin-bottom: 12px;
+}
+
+.wa-save { margin-top: 8px; font-weight: 600; text-transform: none; }
+
+.wa-row {
+    border-top: 1px solid var(--ion-color-light-shade);
+    padding: 16px 0 4px;
+
+    h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+}
+
+.wa-actions { display: flex; gap: 8px; }
+
+.wa-hint { color: var(--ion-color-medium); font-size: 13px; margin: 4px 0 8px; }

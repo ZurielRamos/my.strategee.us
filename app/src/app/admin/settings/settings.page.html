@@ -202,59 +202,6 @@
                 </ion-card-content>
             </ion-card>
 
-            <!-- WhatsApp Configuration -->
-            <ion-card class="settings-card">
-                <ion-card-header>
-                    <ion-card-title>
-                        <ion-icon name="logo-whatsapp"></ion-icon>
-                        WhatsApp (Evolution API)
-                    </ion-card-title>
-                </ion-card-header>
-                <ion-card-content>
-                    <ion-list lines="none">
-                        <ion-item class="settings-item">
-                            <ion-label position="stacked">
-                                <h3>URL de Evolution API</h3>
-                                <p>Dirección del servidor de Evolution API</p>
-                            </ion-label>
-                            <ion-input [(ngModel)]="whatsappApiUrl" placeholder="https://evolution.example.com"></ion-input>
-                        </ion-item>
-
-                        <ion-item class="settings-item">
-                            <ion-label position="stacked">
-                                <h3>API Key</h3>
-                                <p>Clave de autenticación de Evolution API</p>
-                            </ion-label>
-                            <ion-input [(ngModel)]="whatsappApiKey" type="password" placeholder="Ingrese la API Key"></ion-input>
-                        </ion-item>
-
-                        <ion-item class="settings-item">
-                            <ion-label position="stacked">
-                                <h3>Dispositivo de Notificaciones Internas</h3>
-                                <p>Dispositivo vinculado para enviar notificaciones internas</p>
-                            </ion-label>
-                            <ion-select 
-                                [(ngModel)]="whatsappNotificationDeviceId" 
-                                placeholder="Seleccione dispositivo"
-                                interface="popover">
-                                @for (device of whatsappDevices; track device.id) {
-                                    <ion-select-option [value]="device.id">{{ device.name }}</ion-select-option>
-                                }
-                            </ion-select>
-                        </ion-item>
-                    </ion-list>
-
-                    <ion-button expand="block" (click)="saveWhatsappConfig()" [disabled]="whatsappLoading" class="save-btn">
-                        {{ whatsappLoading ? 'Guardando...' : 'Guardar Configuración' }}
-                    </ion-button>
-
-                    <ion-button expand="block" fill="outline" (click)="goToWhatsappDevices()" class="devices-btn">
-                        <ion-icon slot="start" name="phone-portrait-outline"></ion-icon>
-                        Gestionar Dispositivos
-                    </ion-button>
-                </ion-card-content>
-            </ion-card>
-
             <!-- Bahamas Configuration -->
             <ion-card class="settings-card">
                 <ion-card-header>
@@ -380,6 +327,8 @@
                     </ion-button>
                 </ion-card-content>
             </ion-card>
+            <!-- Notificaciones por WhatsApp (Smarter) -->
+            <app-whatsapp-notifications-settings></app-whatsapp-notifications-settings>
         </div>
     </div>
 </ion-content>

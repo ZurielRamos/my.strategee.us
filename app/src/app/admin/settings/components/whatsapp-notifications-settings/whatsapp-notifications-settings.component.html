@@ -1,0 +1,118 @@
+<ion-card class="wa-card">
+    <ion-card-header>
+        <ion-card-title>
+            <ion-icon name="logo-whatsapp"></ion-icon>
+            Notificaciones por WhatsApp (Smarter)
+        </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+        <p class="wa-description">
+            Cada notificación también se envía por WhatsApp al celular personal del empleado, con la plantilla que elijas abajo.
+            Smarter crea el contacto si el número aún no existe.
+        </p>
+
+        <h4 class="wa-section">Conexión</h4>
+        <ion-list lines="none">
+            <ion-item class="wa-item">
+                <ion-label position="stacked">URL de la API de Smarter</ion-label>
+                <ion-input [(ngModel)]="apiUrl" type="url" placeholder="https://smarter.example.com/api"></ion-input>
+            </ion-item>
+            <ion-item class="wa-item">
+                <ion-label position="stacked">Slug de la cuenta</ion-label>
+                <ion-input [(ngModel)]="slug"></ion-input>
+            </ion-item>
+            <ion-item class="wa-item">
+                <ion-label position="stacked">API token (administrador de la cuenta)</ion-label>
+                <ion-input [(ngModel)]="apiToken" type="password" autocomplete="off"
+                    [placeholder]="hasToken ? 'Guardado. Escribe uno nuevo solo para cambiarlo' : ''"></ion-input>
+            </ion-item>
+            <ion-item class="wa-item">
+                <ion-label position="stacked">Indicativo de país por defecto</ion-label>
+                <ion-input [(ngModel)]="defaultCountryCode" inputmode="numeric" maxlength="4"></ion-input>
+            </ion-item>
+            <ion-item class="wa-item">
+                <ion-label position="stacked">Bandeja de WhatsApp</ion-label>
+                <ion-select [(ngModel)]="inboxId" (ionChange)="onInboxChange()" interface="popover"
+                    placeholder="Guarda la conexión para cargar las bandejas">
+                    @for (inbox of inboxes; track inbox.id) {
+                        <ion-select-option [value]="inbox.id">{{ inbox.name }}</ion-select-option>
+                    }
+                </ion-select>
+            </ion-item>
+            <ion-item class="wa-item">
+                <ion-label>
+                    <h3>Enviar notificaciones por WhatsApp</h3>
+                </ion-label>
+                <ion-toggle [(ngModel)]="enabled"></ion-toggle>
+            </ion-item>
+        </ion-list>
+        <ion-button expand="block" (click)="saveConfig()" [disabled]="configLoading" class="wa-save">
+            {{ configLoading ? 'Guardando...' : 'Guardar conexión' }}
+        </ion-button>
+
+        <h4 class="wa-section">Plantilla por notificación</h4>
+        @if (!configured || !inboxId) {
+            <p class="wa-description">Guarda la conexión y elige una bandeja para poder asignar plantillas.</p>
+        } @else {
+            @for (row of rows; track row.type) {
+                <div class="wa-row">
+                    <h3>{{ row.label }}</h3>
+                    <ion-item class="wa-item">
+                        <ion-label position="stacked">Plantilla</ion-label>
+                        <ion-select [(ngModel)]="row.templateKey" (ionChange)="onTemplateChange(row)" interface="popover"
+                            placeholder="Sin plantilla">
+                            @for (t of templates; track templateKey(t)) {
+                                <ion-select-option [value]="templateKey(t)">{{ t.name }} ({{ t.language }})</ion-select-option>
+                            }
+                        </ion-select>
+                    </ion-item>
+                    @for (v of row.variables; track $index) {
+                        <ion-item class="wa-item">
+                            <ion-label position="stacked">Variable {{ '{{' }}{{ $index + 1 }}{{ '}}' }}</ion-label>
+                            <ion-select [(ngModel)]="row.variables[$index]" interface="popover">
+                                @for (source of variableSources; track source) {
+                                    <ion-select-option [value]="source">{{ variableLabel(source) }}</ion-select-option>
+                                }
+                            </ion-select>
+                        </ion-item>
+                    }
+                    @if (templateButtons(row).length) {
+                        <p class="wa-hint">Botones de la plantilla:</p>
+                        @let dynamicButtons = templateButtons(row);
+                        @for (b of dynamicButtons; track $index) {
+                            @if (b.dynamic) {
+                                <ion-item class="wa-item">
+                                    <ion-label position="stacked">Botón "{{ b.text }}" (abre {{ b.url }})</ion-label>
+                                    <ion-select [(ngModel)]="row.buttons[dynamicIndex(row, $index)]" interface="popover">
+                                        @for (source of buttonSources; track source) {
+                                            <ion-select-option [value]="source">{{ buttonSourceLabel(source) }}</ion-select-option>
+                                        }
+                                    </ion-select>
+                                </ion-item>
+                            } @else {
+                                <p class="wa-hint">• "{{ b.text }}" ({{ b.type === 'URL' ? 'enlace fijo' : b.type === 'QUICK_REPLY' ? 'respuesta rápida' : b.type }})</p>
+                            }
+                        }
+                    } @else if (row.templateKey) {
+                        <p class="wa-hint">Esta plantilla no tiene botones. Agrega un botón de enlace en Meta para llevar al empleado a la app.</p>
+                    }
+                    <ion-item class="wa-item">
+                        <ion-label>Activa</ion-label>
+                        <ion-toggle [(ngModel)]="row.enabled"></ion-toggle>
+                    </ion-item>
+                    <div class="wa-actions">
+                        <ion-button (click)="saveRow(row)" [disabled]="row.saving || !row.templateKey">
+                            {{ row.saving ? 'Guardando...' : 'Guardar' }}
+                        </ion-button>
+                        @if (row.configured) {
+                            <ion-button fill="outline" color="medium" (click)="clearRow(row)">
+                                <ion-icon slot="start" name="trash-outline"></ion-icon>
+                                Quitar
+                            </ion-button>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </ion-card-content>
+</ion-card>

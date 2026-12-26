@@ -1,4 +1,4 @@
-export type TutorialId = 'requests' | 'profile' | 'password-vault' | 'calendar' | 'trainings';
+export type TutorialId = 'requests' | 'profile' | 'password-vault' | 'tasks';
 
 export type TutorialStatus = 'PENDING' | 'COMPLETED' | 'SKIPPED';
 
@@ -23,6 +23,8 @@ export interface TutorialDefinition {
     topics: string[];
     /** false = se muestra como "Próximamente". */
     available: boolean;
+    /** Debe completarse para poder navegar por el resto de la plataforma. */
+    mandatory?: boolean;
 }
 
 export const TUTORIALS: TutorialDefinition[] = [
@@ -33,7 +35,8 @@ export const TUTORIALS: TutorialDefinition[] = [
         icon: 'document-text-outline',
         durationMinutes: 3,
         topics: ['Vacaciones', 'Permisos', 'Beneficios', 'Seguimiento'],
-        available: true
+        available: true,
+        mandatory: true
     },
     {
         id: 'profile',
@@ -47,28 +50,19 @@ export const TUTORIALS: TutorialDefinition[] = [
     {
         id: 'password-vault',
         title: 'Baúl de contraseñas',
-        description: 'Guarda y comparte credenciales de forma segura con tu equipo.',
+        description: 'Organiza tus credenciales en carpetas, compártelas con tu equipo y revisa quién accede. Practicas con datos de ejemplo.',
         icon: 'key-outline',
-        durationMinutes: 2,
-        topics: ['Seguridad', 'Credenciales'],
-        available: false
+        durationMinutes: 4,
+        topics: ['Carpetas', 'Credenciales', 'Accesos'],
+        available: true
     },
     {
-        id: 'calendar',
-        title: 'Calendario',
-        description: 'Consulta eventos, ausencias y fechas importantes del equipo.',
-        icon: 'calendar-outline',
-        durationMinutes: 2,
-        topics: ['Eventos', 'Ausencias'],
-        available: false
-    },
-    {
-        id: 'trainings',
-        title: 'Capacitaciones',
-        description: 'Completa tus capacitaciones y lleva el control de tu avance.',
-        icon: 'school-outline',
-        durationMinutes: 2,
-        topics: ['Cursos', 'Avance'],
-        available: false
+        id: 'tasks',
+        title: 'Organiza tus tareas',
+        description: 'Crea tareas en tableros, muévelas entre listas y marca lo terminado. Se sincronizan con Google Tasks. Practicas con datos de ejemplo.',
+        icon: 'checkbox-outline',
+        durationMinutes: 3,
+        topics: ['Tableros', 'Listas', 'Actas'],
+        available: true
     }
 ];

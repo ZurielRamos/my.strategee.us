@@ -10,6 +10,7 @@ import { Subscription } from 'rxjs';
 import { AuthService } from '../../../../auth/services/auth.service';
 import { OnboardingProgressService } from '../../onboarding-progress.service';
 import { OnboardingTourService } from '../../onboarding-tour.service';
+import { OnboardingGateService } from '../../onboarding-gate.service';
 import { TUTORIALS, TutorialDefinition, TutorialId, TutorialStatus } from '../../onboarding.models';
 
 const COLLAPSED_KEY_PREFIX = 'onboarding.widgetCollapsed.';
@@ -42,7 +43,8 @@ export class TutorialWidgetComponent implements OnInit, OnDestroy {
     constructor(
         private progress: OnboardingProgressService,
         private authService: AuthService,
-        public tour: OnboardingTourService
+        public tour: OnboardingTourService,
+        private gate: OnboardingGateService
     ) {
         addIcons({
             chevronDownOutline, sparklesOutline, documentTextOutline, personCircleOutline, keyOutline,
@@ -66,6 +68,15 @@ export class TutorialWidgetComponent implements OnInit, OnDestroy {
 
     ngOnDestroy() {
         this.sub?.unsubscribe();
+    }
+
+    /** Tutorial obligatorio pendiente: la card no se puede minimizar y solo ofrece comenzarlo. */
+    get locked(): boolean {
+        return this.gate.isLockedSync();
+    }
+
+    get mandatoryTutorial(): TutorialDefinition | undefined {
+        return this.tutorials.find(t => t.mandatory && t.available);
     }
 
     get availableCount(): number {

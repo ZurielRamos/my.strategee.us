@@ -56,7 +56,7 @@ export class RequestOrdinaryPermissionModalComponent implements OnInit {
 
     ngOnInit() {
         this.form = this.fb.group({
-            isUpToDate: [false, Validators.requiredTrue],
+            isUpToDate: [false],
             date: ['', Validators.required],
             startTime: ['', Validators.required],
             endTime: ['', Validators.required],

@@ -83,8 +83,24 @@ export class TasksPage implements OnInit, OnDestroy, ViewWillEnter {
         this.stopAutoScroll();
     }
 
-    ionViewWillEnter() {
-        if (this.board) this.loadBoardTasks(false);
+    async ionViewWillEnter() {
+        if (!this.board) return;
+        let boards: Board[];
+        try {
+            boards = await firstValueFrom(this.boardsService.list());
+        } catch {
+            await this.loadBoardTasks(false);
+            return;
+        }
+        this.boards = boards;
+        const current = boards.find(b => b.id === this.board?.id);
+        if (current) {
+            this.board = current;
+            await this.loadBoardTasks(false);
+        } else {
+            // El tablero seleccionado ya no existe (eliminado, o era de un tutorial).
+            await this.selectBoard(boards[0] ?? null);
+        }
     }
 
     get currentUserId(): string | undefined {

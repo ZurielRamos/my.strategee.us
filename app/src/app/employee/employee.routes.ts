@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
 import { MandatoryTrainingGuard } from './trainings/guards/mandatory-training.guard';
+import { MandatoryTutorialGuard } from './onboarding/mandatory-tutorial.guard';
 
 export const routes: Routes = [
     {
         path: '',
         loadComponent: () => import('./layout/employee-layout.component').then(m => m.EmployeeLayoutComponent),
+        canActivateChild: [MandatoryTutorialGuard],
         children: [
             {
                 path: 'dashboard',

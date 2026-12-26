@@ -13,7 +13,7 @@
         <p>Gestiona tus credenciales organizadas en carpetas</p>
       </div>
       <div class="title-controls">
-        <ion-button (click)="openCreateVaultModal()" class="add-button">
+        <ion-button (click)="openCreateVaultModal()" class="add-button" data-tour="vault-new-folder">
           <ion-icon slot="start" name="folder-outline"></ion-icon>
           Nueva Carpeta
         </ion-button>
@@ -45,7 +45,7 @@
         </ion-button>
       </div>
     } @else {
-      <div class="tree-view">
+      <div class="tree-view" data-tour="vault-tree">
         <ion-list class="tree-list">
           <ng-container *ngTemplateOutlet="recursiveTree; context: { nodes: filteredNodes }"></ng-container>
         </ion-list>
@@ -61,6 +61,7 @@
       <!-- Vault Node -->
       <ion-item 
         class="tree-node vault-node"
+        [attr.data-node-id]="node.id"
         [class.expanded]="node.expanded"
         [style.padding-left.px]="node.depth * 24"
         button
@@ -118,6 +119,7 @@
       <!-- Credential Node -->
       <ion-item 
         class="tree-node credential-node"
+        [attr.data-node-id]="node.id"
         [style.padding-left.px]="node.depth * 24"
         button
         detail="false"

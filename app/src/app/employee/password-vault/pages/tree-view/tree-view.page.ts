@@ -95,6 +95,18 @@ export class TreeViewPage implements OnInit {
     });
   }
 
+  /** ngOnInit ya carga los datos; el primer ionViewWillEnter no debe repetirlo. */
+  private skipNextEnter = true;
+
+  async ionViewWillEnter() {
+    if (this.skipNextEnter) {
+      this.skipNextEnter = false;
+      return;
+    }
+    // Al volver se recarga para no mostrar datos desactualizados (p. ej. de una práctica).
+    await this.loadData();
+  }
+
   async ngOnInit() {
     const currentUser = this.authService.getCurrentUser();
     this.currentEmployeeId = currentUser?.employeeId || undefined;

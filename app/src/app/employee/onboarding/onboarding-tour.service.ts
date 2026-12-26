@@ -3,24 +3,35 @@ import { Router } from '@angular/router';
 import { ModalController, PopoverController } from '@ionic/angular/standalone';
 import { driver, Driver, PopoverDOM } from 'driver.js';
 import confetti from 'canvas-confetti';
+import { firstValueFrom } from 'rxjs';
 import { addIcons } from 'ionicons';
 import {
     sparklesOutline, documentTextOutline, timeOutline, filterOutline, addCircleOutline,
     giftOutline, albumsOutline, airplaneOutline, calendarOutline, calculatorOutline,
     paperPlaneOutline, checkmarkCircleOutline, notificationsOutline, trophyOutline,
-    personCircleOutline, personOutline, createOutline, saveOutline, alertCircleOutline, peopleOutline, medkitOutline
+    personCircleOutline, personOutline, createOutline, saveOutline, alertCircleOutline, peopleOutline, medkitOutline,
+    keyOutline, folderOutline, folderOpenOutline, shieldCheckmarkOutline, eyeOutline, lockClosedOutline,
+    checkboxOutline, checkmarkDoneOutline, clipboardOutline, moveOutline, settingsOutline, gridOutline, chatboxOutline
 } from 'ionicons/icons';
 import { ToastService } from '../../shared/services/toast.service';
-import { OnboardingDemoService } from './onboarding-demo.service';
+import { AuthService } from '../../auth/services/auth.service';
+import { OnboardingGateService } from './onboarding-gate.service';
+import { VacationsService } from '../requests/services/vacations.service';
+import { GiftedDaysService } from '../requests/services/gifted-days.service';
+import { OnboardingDemoService, DemoEligibility } from './onboarding-demo.service';
 import { OnboardingProgressService } from './onboarding-progress.service';
 import { TutorialId } from './onboarding.models';
-import { TourContext, TourStep, TutorialScript } from './onboarding-tour.types';
+import { PracticeKind, TourContext, TourStep, TutorialScript } from './onboarding-tour.types';
 import { requestsTutorial } from './tutorials/requests.tutorial';
 import { profileTutorial } from './tutorials/profile.tutorial';
+import { passwordVaultTutorial } from './tutorials/password-vault.tutorial';
+import { tasksTutorial } from './tutorials/tasks.tutorial';
 
 const SCRIPTS: Partial<Record<TutorialId, TutorialScript>> = {
     requests: requestsTutorial,
-    profile: profileTutorial
+    profile: profileTutorial,
+    'password-vault': passwordVaultTutorial,
+    tasks: tasksTutorial
 };
 
 const POLL_MS = 50;
@@ -38,6 +49,10 @@ export class OnboardingTourService {
     private tutorialId?: TutorialId;
     private running = false;
     private pulsedElement: Element | null = null;
+    /** El tutorial en curso es obligatorio: no se puede cerrar a mitad de camino. */
+    private mandatory = false;
+    /** Solicitud con la que se practica; depende del contrato del empleado. */
+    private practiceKind: PracticeKind = 'vacation';
     /** Se incrementa en cada cambio de paso o cierre para invalidar esperas pendientes. */
     private token = 0;
 
@@ -53,7 +68,13 @@ export class OnboardingTourService {
         isMobile: () => window.innerWidth < 768,
         isVisible: (selector) => this.findVisible(selector) !== null,
         didWrite: (key) => this.demo.didWrite(key),
-        notify: (message) => { void this.toast.info(message); }
+        notify: (message) => { void this.toast.info(message); },
+        firstName: () => {
+            const profile = this.authService.getCurrentUser()?.profile;
+            return profile?.firstName ?? profile?.employee?.firstName ?? '';
+        },
+        isMandatory: () => this.mandatory,
+        practiceKind: () => this.practiceKind
     };
 
     constructor(
@@ -62,13 +83,19 @@ export class OnboardingTourService {
         private popoverCtrl: PopoverController,
         private demo: OnboardingDemoService,
         private progress: OnboardingProgressService,
-        private toast: ToastService
+        private toast: ToastService,
+        private authService: AuthService,
+        private gate: OnboardingGateService,
+        private vacationsService: VacationsService,
+        private giftedDaysService: GiftedDaysService
     ) {
         addIcons({
             sparklesOutline, documentTextOutline, timeOutline, filterOutline, addCircleOutline,
             giftOutline, albumsOutline, airplaneOutline, calendarOutline, calculatorOutline,
             paperPlaneOutline, checkmarkCircleOutline, notificationsOutline, trophyOutline,
-            personCircleOutline, personOutline, createOutline, saveOutline, alertCircleOutline, peopleOutline, medkitOutline
+            personCircleOutline, personOutline, createOutline, saveOutline, alertCircleOutline, peopleOutline, medkitOutline,
+            keyOutline, folderOutline, folderOpenOutline, shieldCheckmarkOutline, eyeOutline, lockClosedOutline,
+            checkboxOutline, checkmarkDoneOutline, clipboardOutline, moveOutline, settingsOutline, gridOutline, chatboxOutline
         });
     }
 
@@ -82,13 +109,47 @@ export class OnboardingTourService {
 
         this.running = true;
         this.tutorialId = id;
+        this.mandatory = this.gate.isMandatory(id);
+
+        // Antes de activar el demo (que responde con datos simulados) se consulta qué puede pedir el empleado.
+        const eligibility = await this.detectEligibility();
+        this.practiceKind = eligibility.vacation ? 'vacation' : eligibility.gifted ? 'gifted' : 'permission';
+
         this.steps = script(this.ctx);
         this.history = [];
         this.currentIndex = -1;
-        this.demo.activate();
+        this.demo.activate(this.demoOwner(), eligibility);
         this.driverInstance = this.createDriver();
 
         await this.show(0);
+    }
+
+    /**
+     * Vacaciones solo para contrato laboral; días obsequiados para laboral o prestación de servicios.
+     * Si no se puede consultar, se asume el caso más común (vacaciones) para no bloquear el tutorial.
+     */
+    private async detectEligibility(): Promise<DemoEligibility> {
+        const [vacation, gifted] = await Promise.all([
+            firstValueFrom(this.vacationsService.getMyBalance()).catch(() => null),
+            firstValueFrom(this.giftedDaysService.getMyBalance()).catch(() => null)
+        ]);
+        return {
+            vacation: vacation ? vacation.isEligible : true,
+            gifted: gifted ? gifted.isEligible : true
+        };
+    }
+
+    /** Datos del usuario actual para que lo creado en la práctica quede a su nombre. */
+    private demoOwner() {
+        const user = this.authService.getCurrentUser();
+        const profile = user?.profile;
+        return {
+            userId: user?.id,
+            email: user?.email,
+            employeeId: user?.employeeId ?? 'demo-employee',
+            firstName: profile?.firstName ?? profile?.employee?.firstName ?? 'Tú',
+            lastName: profile?.lastName ?? profile?.employee?.lastName ?? ''
+        };
     }
 
     // ---------------------------------------------------------------- flow
@@ -176,6 +237,7 @@ export class OnboardingTourService {
     }
 
     private async abort(): Promise<void> {
+        if (this.mandatory) this.gate.registerAbort();
         await this.finish('aborted');
     }
 
@@ -194,17 +256,24 @@ export class OnboardingTourService {
         this.steps = [];
         this.history = [];
         this.currentIndex = -1;
+        const wasMandatory = this.mandatory;
+        this.mandatory = false;
+
+        // Se guarda el progreso antes de volver al inicio: si el tutorial es obligatorio, el
+        // dashboard lo vuelve a evaluar al cargar y no debe encontrarlo pendiente.
+        let saved = true;
+        if (reason === 'completed' && id) {
+            saved = await this.saveCompletion(id, wasMandatory);
+        }
 
         // Se vuelve al inicio para que todas las vistas recarguen datos reales.
         await this.router.navigateByUrl(HOME_ROUTE);
 
         if (reason === 'completed' && id) {
             this.celebrate();
-            try {
-                await this.progress.markCompleted(id);
-                await this.toast.success('¡Tutorial completado! Puedes repetirlo cuando quieras desde Tutoriales.');
-            } catch (error) {
-                console.error('Error saving onboarding progress:', error);
+            if (saved) {
+                await this.toast.success('¡Tutorial completado! Puedes repetirlo cuando quieras desde la card de Tutoriales.');
+            } else {
                 await this.toast.warning('Terminaste el tutorial, pero no pudimos guardar tu progreso.');
             }
         } else if (reason === 'closed') {
@@ -212,6 +281,22 @@ export class OnboardingTourService {
         } else if (reason === 'aborted') {
             await this.toast.warning('No pudimos continuar el tutorial. Inténtalo de nuevo desde Tutoriales.');
         }
+    }
+
+    /** Guarda la finalización; el obligatorio se reintenta y, si falla, no bloquea de nuevo en esta sesión. */
+    private async saveCompletion(id: TutorialId, mandatory: boolean): Promise<boolean> {
+        const attempts = mandatory ? 3 : 1;
+        for (let attempt = 1; attempt <= attempts; attempt++) {
+            try {
+                await this.progress.markCompleted(id);
+                return true;
+            } catch (error) {
+                console.error('Error saving onboarding progress:', error);
+                if (attempt < attempts) await this.sleep(800);
+            }
+        }
+        if (mandatory) this.gate.markCompletedForSession(id);
+        return false;
     }
 
     // ------------------------------------------------------------- render
@@ -233,7 +318,7 @@ export class OnboardingTourService {
 
     private render(step: TourStep, element: Element | null, index: number): void {
         const total = this.steps.length;
-        const buttons: Array<'next' | 'previous' | 'close'> = ['close'];
+        const buttons: Array<'next' | 'previous' | 'close'> = this.mandatory ? [] : ['close'];
         // No se puede volver a un paso que el usuario completó con un clic: ya no tendría cómo repetirlo.
         const previousIndex = this.history[this.history.length - 2];
         const previousIsGate = previousIndex !== undefined && !!this.steps[previousIndex].gate;
