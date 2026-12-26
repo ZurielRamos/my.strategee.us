@@ -1,5 +1,8 @@
 <div class="time-input-container">
-    <ion-item #anchorItem lines="none" button (click)="toggleTimePicker()" [disabled]="disabled">
+    <!-- Escritorio: clic en el campo abre el selector, donde también se escribe la hora.
+         Móvil: tocar el campo permite escribir; el reloj abre el selector. -->
+    <ion-item #anchorItem lines="none" [class.clickable]="isDesktop" [disabled]="disabled" [class.invalid]="invalidText"
+        (click)="onFieldClick($event)">
         <ion-label position="stacked">
             {{ label }}
             @if (required) {
@@ -7,21 +10,28 @@
             }
         </ion-label>
         <ion-input
-            readonly
-            [value]="value"
+            [value]="text"
             [placeholder]="placeholder"
-            [disabled]="disabled">
+            [disabled]="disabled"
+            inputmode="numeric"
+            autocomplete="off"
+            [maxlength]="5"
+            (ionInput)="onTextInput($event)"
+            (ionBlur)="onTextBlur()"
+            (keydown.enter)="onTextBlur()">
         </ion-input>
-        <ion-icon name="time-outline" slot="end"></ion-icon>
+        <ion-icon name="time-outline" slot="end" class="picker-icon" aria-label="Elegir hora"></ion-icon>
     </ion-item>
-
-    @if (helperText) {
+    @if (invalidText) {
+        <div class="helper-text error-text">{{ invalidText }}</div>
+    } @else if (helperText) {
         <div class="helper-text">{{ helperText }}</div>
     }
-
     <app-time-picker
         [isOpen]="showTimePicker"
         [value]="value"
+        [minTime]="minTime"
+        [maxTime]="maxTime"
         [anchor]="$any(anchorItem).el"
         (timeSelected)="onTimeSelected($event)"
         (dismissed)="onDismissed()">

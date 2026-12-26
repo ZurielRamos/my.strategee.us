@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, forwardRef, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, forwardRef, OnInit, OnChanges, OnDestroy, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -37,7 +37,7 @@ export interface DateValue {
         }
     ]
 })
-export class DateInputComponent implements ControlValueAccessor, OnInit, OnChanges {
+export class DateInputComponent implements ControlValueAccessor, OnInit, OnChanges, OnDestroy {
     @Input() label = 'Fecha';
     @Input() placeholder = 'Selecciona una fecha';
     @Input() mode: DateInputMode = 'single';
@@ -50,6 +50,21 @@ export class DateInputComponent implements ControlValueAccessor, OnInit, OnChang
     @Output() dateChange = new EventEmitter<DateValue>();
 
     showDatePicker = false;
+
+    private pickerLayerEl?: HTMLElement;
+
+    /**
+     * El calendario usa position: fixed. Dentro de un ion-modal, el modal (con transform) pasa a ser su
+     * contenedor y el ion-content lo recorta y lo deja debajo del header/footer. Por eso se mueve a <body>,
+     * por encima de los overlays de Ionic (z-index 20000+).
+     */
+    @ViewChild('pickerLayer')
+    set pickerLayer(ref: ElementRef<HTMLElement> | undefined) {
+        this.pickerLayerEl = ref?.nativeElement;
+        if (this.pickerLayerEl && this.pickerLayerEl.parentElement !== document.body) {
+            document.body.appendChild(this.pickerLayerEl);
+        }
+    }
     datePickerConfig!: DatePickerConfig;
     displayValue = '';
     
@@ -115,6 +130,11 @@ export class DateInputComponent implements ControlValueAccessor, OnInit, OnChang
 
     registerOnChange(fn: (value: DateValue) => void): void {
         this.onChange = fn;
+    }
+
+    ngOnDestroy(): void {
+        // Si el componente se destruye con el calendario abierto (p. ej. al cerrar el modal), no dejarlo en <body>
+        this.pickerLayerEl?.remove();
     }
 
     registerOnTouched(fn: () => void): void {

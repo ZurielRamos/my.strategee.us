@@ -302,6 +302,15 @@
                 }
             }
 
+            .reason-compact.dates-compact {
+                border-left-color: var(--ion-color-primary);
+                ion-icon {
+                    color: var(--ion-color-primary);
+                }
+                span {
+                    font-weight: 600;
+                }
+            }
             .reason-compact {
                 display: flex;
                 align-items: flex-start;

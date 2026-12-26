@@ -374,6 +374,27 @@ export class AdminRequestsPage implements OnInit {
         return `${day}/${month}/${year}`;
     }
 
+    /** Fechas de un permiso ordinario: "Del 05/01/2027 al 09/01/2027 · 5 días · 2 h/día" o un solo día. */
+    formatPermissionDates(details: any): string {
+        const toDay = (value: string) => {
+            const [y, m, d] = value.substring(0, 10).split('-');
+            return `${d}/${m}/${y}`;
+        };
+        const hoursPerDay = details?.hoursPerDay ? ` · ${String(details.hoursPerDay).replace('.', ',')} h/día` : '';
+        if (details?.startDate && details?.endDate && details.startDate !== details.endDate) {
+            const days = details.days ?? this.countDays(details.startDate, details.endDate);
+            return `Del ${toDay(details.startDate)} al ${toDay(details.endDate)} · ${days} días${hoursPerDay}`;
+        }
+        if (details?.startDate) return `${toDay(details.startDate)}${hoursPerDay}`;
+        return details?.exitDateTime ? this.formatDate(details.exitDateTime) : '';
+    }
+
+    private countDays(startDate: string, endDate: string): number {
+        const start = Date.parse(startDate.substring(0, 10) + 'T00:00:00Z');
+        const end = Date.parse(endDate.substring(0, 10) + 'T00:00:00Z');
+        return Math.round((end - start) / 86400000) + 1;
+    }
+
     formatTime(timeString: string): string {
         // Si el string ya está en formato HH:MM, devolverlo directamente
         if (timeString && /^\d{2}:\d{2}(:\d{2})?$/.test(timeString)) {

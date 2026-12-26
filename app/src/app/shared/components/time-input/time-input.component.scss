@@ -56,6 +56,19 @@
             color: var(--app-text-primary);
             font-size: 20px;
         }
+
+        .picker-icon {
+            cursor: pointer;
+        }
+
+        &.clickable,
+        &.clickable ion-input {
+            cursor: pointer;
+        }
+
+        &.invalid {
+            box-shadow: 0 0 0 2px var(--ion-color-danger);
+        }
     }
 
     .helper-text {
@@ -63,5 +76,9 @@
         color: var(--app-text-secondary);
         margin: 4px 0 0 16px;
         padding: 0;
+
+        &.error-text {
+            color: var(--ion-color-danger);
+        }
     }
 }

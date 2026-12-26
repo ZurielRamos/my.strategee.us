@@ -1,4 +1,4 @@
-import { IsDateString, IsOptional, IsNotEmpty, IsString, IsBoolean, MaxLength } from 'class-validator';
+import { IsDateString, IsOptional, IsNotEmpty, IsString, IsBoolean, MaxLength, Matches } from 'class-validator';
 
 export class OrdinaryPermissionDetailsDto {
     // 1. Confirmación de compromisos (Ahora permite false)
@@ -32,4 +32,13 @@ export class OrdinaryPermissionDetailsDto {
     @IsNotEmpty()
     @MaxLength(500)
     makeupProposal: string;
+
+    /** Hora local de salida y de regreso (HH:MM), para validar el horario permitido */
+    @IsOptional()
+    @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+    exitTime?: string;
+
+    @IsOptional()
+    @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+    returnTime?: string;
 }

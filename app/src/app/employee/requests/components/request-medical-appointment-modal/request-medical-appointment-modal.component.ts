@@ -136,7 +136,9 @@ export class RequestMedicalAppointmentModalComponent implements OnInit {
                 type: RequestType.MEDICAL_APPOINTMENT,
                 details: {
                     exitDateTime: exitDateTime.toISOString(),
-                    returnDateTime: returnDateTime.toISOString()
+                    returnDateTime: returnDateTime.toISOString(),
+                    exitTime: formValue.exitTime,
+                    returnTime: formValue.returnTime
                 }
             };
 

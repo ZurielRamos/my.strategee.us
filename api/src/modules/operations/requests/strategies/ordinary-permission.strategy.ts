@@ -5,6 +5,7 @@ import { RequestType } from '@modules/operations/requests/enums/request-type.enu
 import { OrdinaryPermissionDetailsDto } from '@modules/operations/requests/dto/details/ordinary-permission-details.dto';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
+import { assertWithinWorkHours } from '../work-hours';
 
 @Injectable()
 export class OrdinaryPermissionStrategy implements IRequestStrategy {
@@ -30,6 +31,7 @@ export class OrdinaryPermissionStrategy implements IRequestStrategy {
             throw new BadRequestException('La fecha de inicio debe ser anterior o igual a la fecha de fin.');
         }
 
+        assertWithinWorkHours(dto.exitTime, dto.returnTime);
         // Nota: Ya NO lanzamos error si isUpToDate es false. 
         // Se permite pasar, pero el dato queda guardado para que el aprobador lo vea.
     }

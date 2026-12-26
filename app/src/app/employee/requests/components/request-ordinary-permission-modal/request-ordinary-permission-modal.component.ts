@@ -65,31 +65,35 @@ export class RequestOrdinaryPermissionModalComponent implements OnInit {
         });
     }
 
+    /** Duración por día y, si el rango tiene varios días, el total. */
     getDuration(): string {
         const startTime = this.form.get('startTime')?.value;
         const endTime = this.form.get('endTime')?.value;
-        
         if (!startTime || !endTime) return '';
-        
         const [startHour, startMin] = startTime.split(':').map(Number);
         const [endHour, endMin] = endTime.split(':').map(Number);
-        
-        const startMinutes = startHour * 60 + startMin;
-        const endMinutes = endHour * 60 + endMin;
-        
-        if (startMinutes >= endMinutes) return '';
-        
-        const durationMinutes = endMinutes - startMinutes;
-        const hours = Math.floor(durationMinutes / 60);
-        const minutes = durationMinutes % 60;
-        
-        if (hours === 0) {
-            return `${minutes} minutos`;
-        } else if (minutes === 0) {
-            return `${hours} ${hours === 1 ? 'hora' : 'horas'}`;
-        } else {
-            return `${hours}h ${minutes}m`;
-        }
+        const perDay = endHour * 60 + endMin - (startHour * 60 + startMin);
+        if (perDay <= 0) return '';
+        const days = this.getRangeDays();
+        if (days <= 1) return this.formatMinutes(perDay);
+        return `${this.formatMinutes(perDay)} por día × ${days} días = ${this.formatMinutes(perDay * days)}`;
+    }
+
+    /** Días del rango seleccionado (inclusive); 1 si aún no hay rango. */
+    private getRangeDays(): number {
+        const range = this.form.get('date')?.value;
+        if (!range?.startDate || !range?.endDate) return 1;
+        const start = this.toLocalDateString(new Date(range.startDate));
+        const end = this.toLocalDateString(new Date(range.endDate));
+        return Math.round((Date.parse(end + 'T00:00:00Z') - Date.parse(start + 'T00:00:00Z')) / 86400000) + 1;
+    }
+
+    private formatMinutes(total: number): string {
+        const hours = Math.floor(total / 60);
+        const minutes = total % 60;
+        if (hours === 0) return `${minutes} minutos`;
+        if (minutes === 0) return `${hours} ${hours === 1 ? 'hora' : 'horas'}`;
+        return `${hours}h ${minutes}m`;
     }
 
     onConfirm() {
@@ -139,6 +143,8 @@ export class RequestOrdinaryPermissionModalComponent implements OnInit {
                     isUpToDate: formValue.isUpToDate,
                     exitDateTime: exitDateTime.toISOString(),
                     returnDateTime: returnDateTime.toISOString(),
+                    exitTime: formValue.startTime,
+                    returnTime: formValue.endTime,
                     startDate: this.toLocalDateString(startDate),
                     endDate: this.toLocalDateString(endDate),
                     reason: formValue.reason.trim(),

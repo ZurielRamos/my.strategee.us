@@ -6,6 +6,7 @@ import { RequestType } from '@modules/operations/requests/enums/request-type.enu
 import { MedicalAppointmentDetailsDto } from '@modules/operations/requests/dto/details/medical-appointment-details.dto';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
+import { assertWithinWorkHours } from '../work-hours';
 
 @Injectable()
 export class MedicalAppointmentStrategy implements IRequestStrategy {
@@ -22,6 +23,7 @@ export class MedicalAppointmentStrategy implements IRequestStrategy {
         if (start >= end) {
             throw new BadRequestException('La hora de regreso debe ser posterior a la de salida.');
         }
+        assertWithinWorkHours(dto.exitTime, dto.returnTime);
     }
 
     async processBeforeSave(details: any): Promise<any> {

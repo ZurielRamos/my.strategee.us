@@ -64,7 +64,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    z-index: 10001;
+    z-index: 30001;
     display: flex;
     justify-content: center;
     animation: slideDown 0.3s ease;
@@ -87,7 +87,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 10000;
+    z-index: 30000;
     background: rgba(0, 0, 0, 0.3);
     animation: fadeIn 0.2s ease;
 }

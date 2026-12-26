@@ -19,7 +19,7 @@
             <div class="column-list">
               @for (h of hours; track h) {
                 <button type="button" class="time-option" [class.selected]="h === selectedHour"
-                  (click)="selectedHour = h">{{ h }}</button>
+                  (click)="selectHour(h)">{{ h }}</button>
               }
             </div>
           </div>
@@ -28,13 +28,23 @@
             <div class="column-list">
               @for (m of minuteOptions; track m) {
                 <button type="button" class="time-option" [class.selected]="m === selectedMinute"
-                  (click)="selectedMinute = m">{{ m }}</button>
+                  [disabled]="!isMinuteAllowed(m)" (click)="selectMinute(m)">{{ m }}</button>
               }
             </div>
           </div>
         </div>
+        <div class="time-range-hint">Horario permitido: {{ minTime }} a {{ maxTime }}</div>
         <div class="time-actions">
-          <span class="time-preview">{{ selectedHour }}:{{ selectedMinute }}</span>
+          <input
+            class="time-preview"
+            [class.invalid]="typedInvalid"
+            [value]="previewText"
+            maxlength="5"
+            inputmode="numeric"
+            aria-label="Escribe la hora"
+            (input)="onTypedInput($any($event.target))"
+            (blur)="onTypedBlur($any($event.target))"
+            (keydown.enter)="onTypedEnter($any($event.target))">
           <div class="buttons">
             <button type="button" class="btn-cancel" (click)="onDismiss()">{{ cancelText }}</button>
             <button type="button" class="btn-confirm" (click)="confirmDesktop()">{{ doneText }}</button>
@@ -49,6 +59,7 @@
       <ion-datetime
         presentation="time"
         [value]="value"
+        [hourValues]="hourValues"
         (ionChange)="onTimeChange($event)"
         locale="es-ES"
         [showDefaultButtons]="true"

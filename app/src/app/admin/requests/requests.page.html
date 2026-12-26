@@ -132,6 +132,10 @@
                                 <!-- PERMISO ORDINARIO -->
                                 @if (request.type === 'ORDINARY_PERMISSION' && request.details) {
                                     <div class="compact-details">
+                                        <div class="reason-compact dates-compact">
+                                            <ion-icon name="calendar-outline"></ion-icon>
+                                            <span>{{ formatPermissionDates(request.details) }}</span>
+                                        </div>
                                         <div class="time-display">
                                             <div class="time-block">
                                                 <span class="time-value">{{ formatTime(request.details.exitDateTime) }}</span>
