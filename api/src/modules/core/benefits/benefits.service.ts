@@ -107,8 +107,10 @@ export class BenefitsService {
             }
         });
 
-        // Construir el balance para cada asignación
-        return allocations.map(allocation => {
+        // Construir el balance para cada asignación. Los beneficios con cupo 0 no se muestran al empleado.
+        return allocations
+            .filter(allocation => Number(allocation.monthlyQuota) > 0)
+            .map(allocation => {
             const used = usageByType.get(allocation.benefitType) || 0;
             const assigned = Number(allocation.monthlyQuota);
             const available = Math.max(0, assigned - used);

@@ -225,7 +225,8 @@ export class NewRequestPage implements OnInit {
             requests: this.requestsService.getMyRequests()
         }).subscribe({
             next: ({ benefits, requests }) => {
-                this.benefits = benefits;
+                // Con cupo 0 el beneficio no se ofrece para solicitar
+                this.benefits = benefits.filter(b => Number(b.monthlyQuota) > 0);
                 this.requests = requests.data; // Extraer el array de datos de la respuesta paginada
                 this.calculateBenefitUsage();
                 this.isLoadingBenefits = false;

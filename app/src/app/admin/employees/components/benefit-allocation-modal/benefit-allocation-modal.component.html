@@ -46,10 +46,10 @@
                 formControlName="monthlyQuota"
                 label="Cupo Mensual (días)"
                 type="number"
-                placeholder="Ej: 2 o 0.5"
-                [min]="0.5"
+                placeholder="Ej: 2, 0.5 o 0"
+                [min]="0"
                 [max]="31"
-                helperText="Puedes usar decimales como 0.5 para medio día"
+                helperText="Usa 0.5 para medio día. Con 0, el empleado no ve ni puede solicitar este beneficio"
                 helperIcon="calendar-outline"
                 [required]="true">
             </app-text-input>

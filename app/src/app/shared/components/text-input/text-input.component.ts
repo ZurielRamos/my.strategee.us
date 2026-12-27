@@ -76,7 +76,8 @@ export class TextInputComponent implements ControlValueAccessor {
     }
 
     writeValue(value: string): void {
-        this.value = value || '';
+        // ?? y no ||: un 0 numérico debe mostrarse como "0", no como campo vacío
+        this.value = value ?? '';
     }
 
     registerOnChange(fn: (value: string) => void): void {

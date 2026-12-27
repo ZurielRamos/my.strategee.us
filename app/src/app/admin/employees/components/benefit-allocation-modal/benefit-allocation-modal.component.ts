@@ -72,8 +72,9 @@ export class BenefitAllocationModalComponent implements OnInit {
                 [Validators.required]
             ],
             monthlyQuota: [
-                this.benefit?.amount || null,
-                [Validators.required, Validators.min(0.5), Validators.max(31)]
+                // 0 es válido: el beneficio queda asignado pero el empleado no lo ve ni puede solicitarlo
+                this.benefit?.monthlyQuota ?? this.benefit?.amount ?? null,
+                [Validators.required, Validators.min(0), Validators.max(31)]
             ]
         });
     }
