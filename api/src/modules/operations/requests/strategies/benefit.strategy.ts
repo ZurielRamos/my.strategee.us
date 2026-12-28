@@ -13,6 +13,14 @@ import { EmployeesService } from '@modules/core/employees/employees.service';
 import { IRequestStrategy } from './request-strategy.interface';
 import { RequestType } from '@modules/operations/requests/enums/request-type.enum';
 import { RequestStatus } from '@modules/operations/requests/enums/request-status.enum';
+import { cycleStart, idoTargetCycleDate, previousCycleDate } from '../ido-cycles';
+
+/** Respuesta de la API de IDO cuando la fecha no cae en un período creado (p. ej. un mes que aún no empieza). */
+const NO_ACTIVE_PERIOD = /per[ií]odo activo/i;
+/** Máximo de ciclos hacia atrás que se prueban cuando el período no existe. */
+const MAX_CYCLE_FALLBACKS = 6;
+
+type IdoLookup = { ido: number; quincena?: string } | 'NO_PERIOD';
 
 @Injectable()
 export class BenefitStrategy implements IRequestStrategy {
@@ -108,80 +116,75 @@ export class BenefitStrategy implements IRequestStrategy {
     }
 
     /**
-     * Lógica privada para consultar la API externa y validar el IDO
+     * Valida el IDO para un sábado solicitado.
+     * 1. Se consulta la API con la fecha del sábado y `sabado: true`. La API usa el ciclo anterior al que
+     *    contiene (fecha − 5 días), así que un sábado a menos de 5 días del inicio de su quincena se evalúa
+     *    con un ciclo más atrás.
+     * 2. Si la API responde que no hay período activo (el sábado cae en un mes o quincena que aún no existe),
+     *    se consulta ese mismo ciclo objetivo directamente (`sabado: false`) y, si tampoco existe, se retrocede
+     *    de a un ciclo hasta encontrar uno, sin pasar del ciclo actual.
      */
     private async validateIdoRequirement(employeeId: string, dateString: string): Promise<void> {
-        // A. Obtener datos del empleado (Email corporativo y Límite IDO)
         const employee = await this.employeesService.findOne(employeeId);
-
-        console.log('[IDO Validation] Employee ID:', employeeId);
-        console.log('[IDO Validation] Corporate Email:', employee.corporateEmail);
-        console.log('[IDO Validation] IDO Limit:', employee.idoLimit);
-
         if (!employee.corporateEmail) {
             throw new BadRequestException('El empleado no tiene correo corporativo configurado para validar el IDO.');
         }
+        const date = dateString.substring(0, 10);
+        console.log(`[IDO Validation] Empleado ${employeeId} (${employee.corporateEmail}), sábado ${date}, límite ${employee.idoLimit}`);
 
-        // B. Preparar Payload para API Externa
-        const apiUrl = 'https://tickets.strategee.us/tickets/getIDO';
-        const payload = {
-            email: employee.corporateEmail,
-            fecha_solicitud: dateString, // Formato YYYY-MM-DD (viene del DTO)
-            sabado: true
-        };
+        let lookup = await this.fetchIdo(employee.corporateEmail, date, true);
 
-        console.log('[IDO API Request] URL:', apiUrl);
-        console.log('[IDO API Request] Payload:', JSON.stringify(payload, null, 2));
+        if (lookup === 'NO_PERIOD') {
+            const todayCycle = cycleStart(new Date().toISOString().substring(0, 10));
+            let queryDate = idoTargetCycleDate(date);
+            // El ciclo objetivo puede estar en el futuro si el sábado está lejos: se empieza desde el actual
+            if (cycleStart(queryDate) > todayCycle) queryDate = new Date().toISOString().substring(0, 10);
+            console.log(`[IDO Validation] Sin período activo para ${date}, se consulta el ciclo de ${queryDate}`);
+            lookup = await this.fetchIdo(employee.corporateEmail, queryDate, false);
+            for (let i = 0; lookup === 'NO_PERIOD' && i < MAX_CYCLE_FALLBACKS; i++) {
+                queryDate = previousCycleDate(queryDate);
+                console.log(`[IDO Validation] Sin período activo, se consulta el ciclo anterior: ${queryDate}`);
+                lookup = await this.fetchIdo(employee.corporateEmail, queryDate, false);
+            }
+        }
 
-        try {
-            // C. Hacer la petición POST
-            // Usamos firstValueFrom para convertir el Observable de NestJS en una Promise
-            const { data } = await firstValueFrom(
-                this.httpService.post(apiUrl, payload)
+        if (lookup === 'NO_PERIOD') {
+            throw new BadRequestException('No hay un período de IDO activo para validar tu indicador. Intenta más tarde o contacta a Recursos Humanos.');
+        }
+
+        const idoLimit = Number(employee.idoLimit);
+        console.log(`[IDO Validation] IDO ${lookup.ido} (${lookup.quincena ?? '-'}) vs límite ${idoLimit}`);
+        if (lookup.ido <= idoLimit) {
+            throw new BadRequestException(
+                `Tu indicador IDO (${lookup.ido}%) no supera el límite requerido (${idoLimit}%) para solicitar este beneficio.`
             );
-
-            console.log('[IDO API Response] Full Response:', JSON.stringify(data, null, 2));
-
-            // Estructura esperada: { result: true, Response: { ido: "96.98", ... } }
-
-            if (!data.result || !data.Response || !data.Response.ido) {
-                // Si la API responde pero sin datos válidos
-                console.warn('[IDO API Warning] Invalid structure detected');
-                console.warn('[IDO API Warning] data.result:', data.result);
-                console.warn('[IDO API Warning] data.Response:', data.Response);
-                console.warn('[IDO API Warning] data.Response.ido:', data.Response?.ido);
-                throw new BadRequestException('No se pudo verificar tu indicador IDO en el sistema externo.');
-            }
-
-            const idoValue = parseFloat(data.Response.ido);
-            const idoLimit = Number(employee.idoLimit); // Asegurar que sea número
-
-            console.log('[IDO Validation] IDO Value from API:', idoValue);
-            console.log('[IDO Validation] IDO Limit from Employee:', idoLimit);
-            console.log('[IDO Validation] Comparison:', idoValue > idoLimit ? 'PASS' : 'FAIL');
-
-            // D. Validar Umbral
-            if (idoValue <= idoLimit) {
-                throw new BadRequestException(
-                    `Tu indicador IDO (${idoValue}%) no supera el límite requerido (${idoLimit}%) para solicitar este beneficio.`
-                );
-            }
-
-            console.log('[IDO Validation] ✓ Validation successful');
-            // Si pasa, no retornamos nada (void), la validación es exitosa.
-
-        } catch (error) {
-            // Manejo de errores de conexión o lógica
-            if (error instanceof BadRequestException) throw error;
-
-            console.error('[IDO API Error] Exception caught:', error.message);
-            console.error('[IDO API Error] Stack:', error.stack);
-            console.error('[IDO API Error] Full error:', error);
-            throw new InternalServerErrorException('Error de conexión al validar el indicador IDO. Intente más tarde.');
         }
     }
 
-
+    /**
+     * Consulta el IDO en la API externa. Con `sabado: true` la API devuelve el ciclo anterior al de
+     * (fecha − 5 días); con `sabado: false`, el ciclo que contiene la fecha.
+     */
+    private async fetchIdo(email: string, fecha: string, sabado: boolean): Promise<IdoLookup> {
+        const apiUrl = 'https://tickets.strategee.us/tickets/getIDO';
+        let data: any;
+        try {
+            ({ data } = await firstValueFrom(
+                this.httpService.post(apiUrl, { email, fecha_solicitud: fecha, sabado })
+            ));
+        } catch (error) {
+            console.error('[IDO API Error]', error?.message);
+            throw new InternalServerErrorException('Error de conexión al validar el indicador IDO. Intente más tarde.');
+        }
+        // Estructura esperada: { result: true, Response: { quincena: "DICIEMBRE 2 - 2026", ido: "85.82" } }
+        if (data?.result && data.Response?.ido != null) {
+            const ido = parseFloat(data.Response.ido);
+            if (!isNaN(ido)) return { ido, quincena: data.Response.quincena };
+        }
+        if (NO_ACTIVE_PERIOD.test(String(data?.Response?.message ?? ''))) return 'NO_PERIOD';
+        console.warn('[IDO API Warning] Respuesta inesperada:', JSON.stringify(data));
+        throw new BadRequestException('No se pudo verificar tu indicador IDO en el sistema externo.');
+    }
 
     async processBeforeSave(details: any): Promise<any> {
         return details; // Se guarda tal cual
