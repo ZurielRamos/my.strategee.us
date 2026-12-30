@@ -64,7 +64,7 @@ export class RequestSickLeaveModalComponent implements OnInit {
         this.form = this.fb.group({
             startDate: ['', Validators.required],
             endDate: ['', Validators.required],
-            attachmentUrl: [''] // Opcional
+            attachmentUrl: ['', Validators.required] // Comprobante obligatorio
         });
     }
 

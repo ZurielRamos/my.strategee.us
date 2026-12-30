@@ -14,6 +14,9 @@ export class SickLeaveStrategy implements IRequestStrategy {
         const dto = plainToInstance(SickLeaveDetailsDto, details);
         const errors = await validate(dto);
 
+        if (errors.some(e => e.property === 'attachmentUrl')) {
+            throw new BadRequestException('Debes adjuntar el comprobante de la EPS/ARL.');
+        }
         if (errors.length > 0) throw new BadRequestException('Datos inválidos en incapacidad');
 
         const start = new Date(dto.startDate);

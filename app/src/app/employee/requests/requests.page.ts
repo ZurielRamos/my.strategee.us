@@ -24,6 +24,7 @@ import { Attachment } from '../../admin/media/models/attachment.model';
 import { CompensatedTimeService } from './services/compensated-time.service';
 import { CompensatedTimeBalance } from './models/compensated-time-balance.model';
 import { SystemSettingsService } from '../../shared/services/system-settings.service';
+import { formatDateDMY } from '../../shared/helpers/date.helper';
 
 @Component({
     selector: 'app-employee-requests',
@@ -341,12 +342,9 @@ export class RequestsPage implements OnInit {
         return icons[type] || 'document-text';
     }
 
+    /** Fecha sin hora (ej. el sábado solicitado) o instante (createdAt), siempre en hora local. */
     formatDate(dateString: string): string {
-        const date = new Date(dateString);
-        const day = String(date.getDate()).padStart(2, '0');
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const year = date.getFullYear();
-        return `${day}/${month}/${year}`;
+        return formatDateDMY(dateString);
     }
 
     /** Fechas de un permiso ordinario: "Del 05/01/2027 al 09/01/2027 · 5 días · 2 h/día" o un solo día. */

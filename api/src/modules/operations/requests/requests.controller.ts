@@ -53,7 +53,7 @@ export class RequestsController {
           details: {
             startDate: '2022-01-01',
             endDate: '2022-01-05',
-            comments: 'Incapacidad',
+            attachmentUrl: 'https://example.com/comprobante.pdf',
           } as SickLeaveDetailsDto
         } as CreateRequestDto,
       },

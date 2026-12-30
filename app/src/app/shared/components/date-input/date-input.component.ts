@@ -6,6 +6,7 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { calendarOutline } from 'ionicons/icons';
+import { toDateOnlyString } from '../../helpers/date.helper';
 import { AdvancedDatepickerComponent, DatePickerConfig } from '../advanced-datepicker/advanced-datepicker.component';
 
 export type DateInputMode = 'single' | 'range';
@@ -161,8 +162,9 @@ export class DateInputComponent implements ControlValueAccessor, OnInit, OnChang
                 startDate: date.toISOString()
             };
             
-            // Para compatibilidad con formularios que esperan string
-            const dateString = date.toISOString().split('T')[0];
+            // Para compatibilidad con formularios que esperan string. Fecha local: toISOString() la correría
+            // un día en zonas al este de UTC.
+            const dateString = toDateOnlyString(date);
             this.onChange(dateString as any);
             
         } else if (this.mode === 'range' && !(date instanceof Date)) {

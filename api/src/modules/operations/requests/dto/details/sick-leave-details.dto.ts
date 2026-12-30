@@ -1,5 +1,5 @@
 // requests/dto/details/sick-leave-details.dto.ts
-import { IsDateString, IsNotEmpty, IsOptional, IsUrl, IsString } from 'class-validator';
+import { IsDateString, IsNotEmpty, IsUrl, IsString } from 'class-validator';
 
 export class SickLeaveDetailsDto {
     @IsDateString()
@@ -10,8 +10,8 @@ export class SickLeaveDetailsDto {
     @IsNotEmpty()
     endDate: string;   // YYYY-MM-DD
 
-    @IsOptional()
     @IsString()
+    @IsNotEmpty()
     @IsUrl()
-    attachmentUrl?: string; // Comprobante de la EPS/ARL
+    attachmentUrl: string; // Comprobante de la EPS/ARL (obligatorio)
 }

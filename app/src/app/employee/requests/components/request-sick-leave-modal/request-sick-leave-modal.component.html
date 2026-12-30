@@ -10,7 +10,7 @@
     <form [formGroup]="form">
         <!-- Información importante -->
         <app-alert-box type="info">
-            Solicita incapacidad médica. Debes adjuntar el comprobante de la EPS/ARL (puedes hacerlo ahora o después).
+            Solicita incapacidad médica. Debes adjuntar el comprobante de la EPS/ARL para enviar la solicitud.
         </app-alert-box>
 
         <!-- Título de sección -->
@@ -50,10 +50,10 @@
         <!-- Título de sección -->
         <h4 class="section-title">Comprobante</h4>
 
-        <!-- Subir comprobante (opcional) -->
+        <!-- Subir comprobante (obligatorio) -->
         <div class="upload-section">
             <label class="field-label">
-                Comprobante EPS/ARL <span class="optional-label">(Opcional)</span>
+                Comprobante EPS/ARL <span class="required-indicator">*</span>
             </label>
             
             <!-- Hidden file input -->
@@ -98,7 +98,7 @@
             }
             
             <div class="field-note">
-                Formatos permitidos: PDF, JPG, PNG (máx. 5MB). Puedes adjuntar el comprobante ahora o después.
+                Formatos permitidos: PDF, JPG, PNG (máx. 5MB). El comprobante es obligatorio.
             </div>
         </div>
     </form>
