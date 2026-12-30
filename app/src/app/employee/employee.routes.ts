@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { MandatoryTrainingGuard } from './trainings/guards/mandatory-training.guard';
 import { MandatoryTutorialGuard } from './onboarding/mandatory-tutorial.guard';
+import { managerGuard } from './services/manager.guard';
 
 export const routes: Routes = [
     {
@@ -17,6 +18,13 @@ export const routes: Routes = [
                 path: 'requests',
                 canActivate: [MandatoryTrainingGuard],
                 loadComponent: () => import('./requests/requests.page').then(m => m.RequestsPage)
+            },
+            {
+                path: 'manage-requests',
+                canActivate: [MandatoryTrainingGuard, managerGuard],
+                // Misma pantalla que el administrador, pero solo con las solicitudes de las áreas del encargado
+                data: { scope: 'managed' },
+                loadComponent: () => import('../admin/requests/requests.page').then(m => m.AdminRequestsPage)
             },
             {
                 path: 'requests/new',

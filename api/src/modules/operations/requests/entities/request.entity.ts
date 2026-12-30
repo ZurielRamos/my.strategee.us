@@ -28,6 +28,20 @@ export class Request {
     @ApiProperty({ description: 'Comentarios del aprobador/rechazo', required: false })
     reviewerComment: string;
 
+    // Quién aprobó o rechazó. Se guarda el nombre tal como se mostraba en ese momento (nombre del empleado,
+    // o el correo si es un administrador sin empleado asociado), para no depender de que la cuenta siga existiendo.
+    @Column({ name: 'reviewer_user_id', type: 'uuid', nullable: true })
+    @ApiProperty({ description: 'ID del usuario que aprobó o rechazó', required: false })
+    reviewerUserId: string | null;
+
+    @Column({ name: 'reviewer_name', type: 'varchar', length: 200, nullable: true })
+    @ApiProperty({ description: 'Nombre de quien aprobó o rechazó', required: false })
+    reviewerName: string | null;
+
+    @Column({ name: 'reviewed_at', type: 'timestamp', nullable: true })
+    @ApiProperty({ description: 'Fecha y hora en que se aprobó o rechazó', required: false })
+    reviewedAt: Date | null;
+
     // --- Relaciones ---
 
     @Column({ name: 'employee_id' })

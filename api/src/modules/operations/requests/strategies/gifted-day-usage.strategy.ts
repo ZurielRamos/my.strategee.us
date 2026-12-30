@@ -34,16 +34,14 @@ export class GiftedDayUsageStrategy implements IRequestStrategy {
             throw new BadRequestException('La fecha de inicio no puede ser posterior a la fecha de fin');
         }
 
-        // 4. Calcular días hábiles solicitados
-        const requestedDays = this.calculateBusinessDays(dto.startDate, dto.endDate);
-
+        // 4. Días solicitados: hábiles del rango, o 0.5 si es medio día
+        const requestedDays = this.requestedDays(dto);
         // 5. Validar que los días calculados coincidan con los declarados
         if (requestedDays !== dto.days) {
             throw new BadRequestException(
-                `Los días declarados (${dto.days}) no coinciden con los días hábiles calculados (${requestedDays})`,
+                `Los días declarados (${dto.days}) no coinciden con los días calculados (${requestedDays})`,
             );
         }
-
         // 6. Validar saldo disponible
         const balance = await this.giftedDaysService.getEmployeeBalance(employeeId);
         if (balance.availableDays < requestedDays) {
@@ -53,8 +51,21 @@ export class GiftedDayUsageStrategy implements IRequestStrategy {
         }
     }
 
+    /**
+     * Días a descontar: 0.5 si es medio día (solo con un único día, que no sea domingo); si no, los días
+     * hábiles del rango (lunes a sábado).
+     */
+    private requestedDays(dto: { startDate: string; endDate: string; halfDay?: boolean }): number {
+        const businessDays = this.calculateBusinessDays(dto.startDate, dto.endDate);
+        if (!dto.halfDay) return businessDays;
+        if (dto.startDate.substring(0, 10) !== dto.endDate.substring(0, 10) || businessDays !== 1) {
+            throw new BadRequestException('El medio día solo aplica para un único día (de lunes a sábado).');
+        }
+        return 0.5;
+    }
+
     async processBeforeSave(details: any, employeeId?: string): Promise<any> {
-        const days = this.calculateBusinessDays(details.startDate, details.endDate);
+        const days = this.requestedDays(details);
         details.days = days;
 
         if (employeeId) {
@@ -102,16 +113,15 @@ export class GiftedDayUsageStrategy implements IRequestStrategy {
 
     /**
      * Calcula días hábiles entre dos fechas (lunes a sábado, excluye domingos).
+     * Las fechas son YYYY-MM-DD y se recorren en UTC, para no depender de la zona horaria del servidor.
      */
     private calculateBusinessDays(startStr: string, endStr: string): number {
-        const start = new Date(startStr);
-        const end = new Date(endStr);
+        const DAY_MS = 86_400_000;
+        const start = Date.parse(`${startStr.substring(0, 10)}T00:00:00Z`);
+        const end = Date.parse(`${endStr.substring(0, 10)}T00:00:00Z`);
         let count = 0;
-        const cur = new Date(start);
-        while (cur <= end) {
-            const day = cur.getDay();
-            if (day !== 0) count++; // Excluir domingos
-            cur.setDate(cur.getDate() + 1);
+        for (let t = start; t <= end; t += DAY_MS) {
+            if (new Date(t).getUTCDay() !== 0) count++; // Excluir domingos
         }
         return count;
     }

@@ -264,6 +264,11 @@ export class PushNotificationService {
   }
 
   private handleNotificationTap(data: any): void {
+    // Aviso a un encargado de área: lleva a "Gestionar Solicitudes"
+    if (data.type === 'REQUEST_PENDING_REVIEW') {
+      this.router.navigate(['/employee/manage-requests']);
+      return;
+    }
     if (data.requestId) {
       // Navegar a la solicitud usando Angular Router
       // Nota: Actualmente navega a la lista de solicitudes ya que no existe una ruta de detalle

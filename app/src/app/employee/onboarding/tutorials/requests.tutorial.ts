@@ -213,8 +213,8 @@ export function requestsTutorial(ctx: TourContext): TourStep[] {
         {
             id: 'nav',
             icon: 'document-text-outline',
-            title: 'Todo empieza en Solicitudes',
-            description: 'Desde este menú accedes a tu historial y creas nuevas solicitudes.<br><br>Haz clic en <strong>Solicitudes</strong> para entrar.',
+            title: 'Todo empieza en Mis Solicitudes',
+            description: 'Desde este menú accedes a tu historial y creas nuevas solicitudes.<br><br>Haz clic en <strong>Mis Solicitudes</strong> para entrar.',
             element: '[data-tour="nav-requests"]',
             optional: true,
             gate: true,

@@ -1,6 +1,7 @@
 import { Controller, Post, Body, Get, UseGuards, Query, ValidationPipe, Patch, Param } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
-import { RequestsService } from './requests.service';
+import { RequestsService, RequestReviewer } from './requests.service';
+import { JwtPayload } from '@modules/iam/authentication/interfaces/jwt-payload.interface';
 import { CreateRequestDto } from './dto/create-request.dto';
 import { FilterRequestsDto } from './dto/filter-request.dto';
 import { Request as RequestEntity } from './entities/request.entity';
@@ -150,18 +151,39 @@ export class RequestsController {
 
 
 
+  @Get('managed')
+  @Roles(Role.EMPLOYEE, Role.ADMIN)
+  @ApiOperation({ summary: 'Solicitudes de los empleados de las áreas que gestiono (encargado de área).' })
+  @ApiResponse({ status: 200, description: 'Solicitudes de mis áreas, paginadas. Vacío si no soy encargado.' })
+  findAllManaged(
+    @ActiveUser('employeeId') employeeId: string | null,
+    @Query(new ValidationPipe({ transform: true })) query: FilterRequestsDto
+  ): Promise<PaginatedResult<RequestEntity>> {
+    return this.requestsService.findAllManaged(employeeId, query);
+  }
+
+  // Admin: cualquier solicitud. Encargado de área (rol EMPLOYEE): solo las de empleados de su área; lo valida el servicio.
   @Patch(':id/approve')
-  @Roles(Role.ADMIN) // 🔒 Solo Admin
-  @ApiOperation({ summary: 'Aprobar una solicitud (Admin). Ejecuta lógica de negocio asociada.' })
-  approve(@Param('id') id: string, @Body() processDto: ProcessRequestDto) {
-    return this.requestsService.approve(+id, processDto);
+  @Roles(Role.ADMIN, Role.EMPLOYEE)
+  @ApiOperation({ summary: 'Aprobar una solicitud (Admin o encargado del área del empleado). Ejecuta lógica de negocio asociada.' })
+  approve(@Param('id') id: string, @Body() processDto: ProcessRequestDto, @ActiveUser() user: JwtPayload) {
+    return this.requestsService.approve(+id, processDto, this.reviewerOf(user));
   }
 
   @Patch(':id/reject')
-  @Roles(Role.ADMIN) // 🔒 Solo Admin
-  @ApiOperation({ summary: 'Rechazar una solicitud (Admin).' })
-  reject(@Param('id') id: string, @Body() processDto: ProcessRequestDto) {
-    return this.requestsService.reject(+id, processDto);
+  @Roles(Role.ADMIN, Role.EMPLOYEE)
+  @ApiOperation({ summary: 'Rechazar una solicitud (Admin o encargado del área del empleado).' })
+  reject(@Param('id') id: string, @Body() processDto: ProcessRequestDto, @ActiveUser() user: JwtPayload) {
+    return this.requestsService.reject(+id, processDto, this.reviewerOf(user));
+  }
+
+  private reviewerOf(user: JwtPayload): RequestReviewer {
+    return {
+      userId: user.sub ?? null,
+      employeeId: user.employeeId,
+      email: user.email ?? null,
+      isAdmin: user.roles?.includes(Role.ADMIN) ?? false,
+    };
   }
 
   @Patch(':id/cancel')

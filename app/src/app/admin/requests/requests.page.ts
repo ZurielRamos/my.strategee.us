@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import {
     IonContent, IonButton, IonIcon, IonCard,
     IonSpinner, IonBadge, IonSelect, IonSelectOption, IonItem,
@@ -57,6 +58,28 @@ export class AdminRequestsPage implements OnInit {
     total = 0;
     limit = 20;
 
+    /**
+     * La misma página sirve al administrador (todas las solicitudes) y al encargado de área, que la abre
+     * desde "Gestionar Solicitudes" y solo ve las de los empleados de sus áreas.
+     */
+    readonly isManagedScope: boolean;
+
+    /**
+     * Tipos que un encargado no gestiona: los documentos los emite Recursos Humanos con el archivo adjunto, y
+     * la acumulación de compensados solo la gestionan los administradores. Debe coincidir con la API (manager-scope.ts).
+     */
+    private readonly managerExcludedTypes = ['DOCUMENT', 'COMPENSATED_TIME_ACCUMULATION'];
+
+    get pageTitle(): string {
+        return this.isManagedScope ? 'Gestionar Solicitudes' : 'Gestión de Solicitudes';
+    }
+
+    get pageSubtitle(): string {
+        return this.isManagedScope
+            ? 'Aprueba o rechaza las solicitudes de los empleados de tus áreas'
+            : 'Administra las solicitudes de todos los empleados';
+    }
+
     // Tipos y estados disponibles
     requestTypes = [
         { value: 'VACATION', label: 'Vacaciones' },
@@ -86,8 +109,13 @@ export class AdminRequestsPage implements OnInit {
         private modalCtrl: ModalController,
         private alertCtrl: AlertController,
         private loadingCtrl: LoadingController,
-        private systemSettingsService: SystemSettingsService
+        private systemSettingsService: SystemSettingsService,
+        route: ActivatedRoute
     ) {
+        this.isManagedScope = route.snapshot.data['scope'] === 'managed';
+        if (this.isManagedScope) {
+            this.requestTypes = this.requestTypes.filter(t => !this.managerExcludedTypes.includes(t.value));
+        }
         addIcons({
             filterOutline, swapVerticalOutline, closeCircleOutline,
             calendarOutline, timeOutline, personOutline, checkmarkCircleOutline,
@@ -130,7 +158,7 @@ export class AdminRequestsPage implements OnInit {
             filters.status = this.selectedStatus;
         }
 
-        this.adminRequestsService.getAllRequests(filters).subscribe({
+        this.adminRequestsService.getAllRequests(filters, this.isManagedScope).subscribe({
             next: (response) => {
                 if (append) {
                     this.requests = [...this.requests, ...response.data];
@@ -668,6 +696,8 @@ export class AdminRequestsPage implements OnInit {
     }
 
     canShowHistory(request: AdminRequest): boolean {
+        // El historial de auditoría es solo para administradores
+        if (this.isManagedScope) return false;
         // Mostrar historial para solicitudes aprobadas o rechazadas
         return request.status === 'APPROVED' || request.status === 'REJECTED';
     }

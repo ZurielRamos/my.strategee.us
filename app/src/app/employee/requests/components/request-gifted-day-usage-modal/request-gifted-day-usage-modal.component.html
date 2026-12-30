@@ -29,6 +29,24 @@
             </div>
         }
 
+        <!-- Con un único día se puede pedir el día completo o medio día (descuenta 0.5) -->
+        @if (isSingleDay) {
+            <div class="day-portion" role="radiogroup" aria-label="Duración del día">
+                <button type="button" class="portion-option" role="radio"
+                    [class.selected]="!isHalfDay" [attr.aria-checked]="!isHalfDay"
+                    (click)="setHalfDay(false)">
+                    <span class="portion-title">Día completo</span>
+                    <span class="portion-sub">Descuenta 1 día</span>
+                </button>
+                <button type="button" class="portion-option" role="radio"
+                    [class.selected]="isHalfDay" [attr.aria-checked]="isHalfDay"
+                    [disabled]="giftedDaysBalance.availableDays < 0.5"
+                    (click)="setHalfDay(true)">
+                    <span class="portion-title">Medio día</span>
+                    <span class="portion-sub">Descuenta 0.5 días</span>
+                </button>
+            </div>
+        }
         @if (totalBusinessDays > 0) {
             <div class="selection-summary">
                 <div class="summary-item">
@@ -36,8 +54,8 @@
                     <span class="summary-value">{{ getFormattedDateRange() }}</span>
                 </div>
                 <div class="summary-item">
-                    <span class="summary-label">Días hábiles:</span>
-                    <span class="summary-value">{{ totalBusinessDays }} día(s)</span>
+                    <span class="summary-label">{{ isSingleDay && isHalfDay ? 'Duración:' : 'Días hábiles:' }}</span>
+                    <span class="summary-value">{{ isSingleDay && isHalfDay ? 'Medio día (0.5)' : totalBusinessDays + ' día(s)' }}</span>
                 </div>
                 <div class="summary-item">
                     <span class="summary-label">Días disponibles:</span>
@@ -46,9 +64,9 @@
                 <div class="summary-item">
                     <span class="summary-label">Saldo restante:</span>
                     <span class="summary-value" 
-                          [class.available]="totalBusinessDays <= giftedDaysBalance.availableDays" 
-                          [class.exceeded]="totalBusinessDays > giftedDaysBalance.availableDays">
-                        {{ giftedDaysBalance.availableDays - totalBusinessDays }} día(s)
+                          [class.available]="requestedDays <= giftedDaysBalance.availableDays" 
+                          [class.exceeded]="requestedDays > giftedDaysBalance.availableDays">
+                        {{ giftedDaysBalance.availableDays - requestedDays }} día(s)
                     </span>
                 </div>
             </div>

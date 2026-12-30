@@ -3,9 +3,9 @@ import { CommonModule } from '@angular/common';
 import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonFooter, IonSpinner, PopoverController } from '@ionic/angular/standalone';
 import { NavController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { closeOutline, notificationsOffOutline, checkmarkCircleOutline, alertCircleOutline, informationCircleOutline } from 'ionicons/icons';
+import { closeOutline, notificationsOffOutline, checkmarkCircleOutline, alertCircleOutline, informationCircleOutline, fileTrayFullOutline } from 'ionicons/icons';
 import { NotificationService } from '../../services/notification.service';
-import { Notification, NotificationStatus } from '../../models/notification.model';
+import { Notification, NotificationStatus, NotificationType } from '../../models/notification.model';
 
 @Component({
     selector: 'app-notifications-popover',
@@ -26,7 +26,7 @@ export class NotificationsPopoverComponent implements OnInit {
     loading = false;
 
     constructor() {
-        addIcons({ closeOutline, notificationsOffOutline, checkmarkCircleOutline, alertCircleOutline, informationCircleOutline });
+        addIcons({ closeOutline, notificationsOffOutline, checkmarkCircleOutline, alertCircleOutline, informationCircleOutline, fileTrayFullOutline });
     }
 
     ngOnInit() {
@@ -72,13 +72,16 @@ export class NotificationsPopoverComponent implements OnInit {
         if (notification.requestId) {
             this.markAsRead(notification);
             this.close();
+            if (notification.type === NotificationType.REQUEST_PENDING_REVIEW) {
+                this.navCtrl.navigateForward('/employee/manage-requests');
+                return;
+            }
             this.navCtrl.navigateForward(`/requests/${notification.requestId}`);
         }
     }
 
     getNotificationIcon(type: string): string {
-        // Por ahora solo tenemos REQUEST_STATUS_CHANGE
-        return 'checkmark-circle-outline';
+        return type === NotificationType.REQUEST_PENDING_REVIEW ? 'file-tray-full-outline' : 'checkmark-circle-outline';
     }
 
     isUnread(notification: Notification): boolean {

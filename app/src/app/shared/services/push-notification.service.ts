@@ -292,6 +292,11 @@ export class PushNotificationService {
    * Navigates to the appropriate content based on notification data
    */
   private handleNotificationTap(data: any): void {
+    // Aviso a un encargado de área: lleva a "Gestionar Solicitudes"
+    if (data.type === 'REQUEST_PENDING_REVIEW') {
+      window.location.href = '/employee/manage-requests';
+      return;
+    }
     if (data.requestId) {
       // Navigate to the request detail page
       window.location.href = `/employee/requests/${data.requestId}`;

@@ -117,6 +117,7 @@ function checks(t) {
 
 const SOURCE_LABEL = {
   employeeFirstName: 'nombre del empleado', requestType: 'tipo de solicitud', reviewerComment: 'comentario de quien revisó',
+  requesterName: 'nombre de quien hizo la solicitud',
 };
 
 function readme() {

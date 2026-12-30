@@ -98,6 +98,17 @@ export const templates = [
     buttonSources: ['route'],
   },
 
+  {
+    name: 'ms_solicitud_por_revisar', group: 'Solicitudes', category: 'UTILITY', notificationKey: 'REQUEST_PENDING_REVIEW',
+    useCase: 'Un empleado del área registra una solicitud: aviso al encargado del área (no aplica a documentos ni a acumulación de compensados).', wired: true,
+    image: { icon: 'fileCheck', accent: 'warning', chip: 'POR REVISAR', title: ['Solicitud', 'por revisar'], subtitle: 'Un empleado de tu área espera tu respuesta' },
+    body: 'Hola, *{{1}}*.\n\n*{{2}}* registró una solicitud de *{{3}}* y espera tu respuesta.\n\nEntra a *Gestionar Solicitudes* para aprobarla o rechazarla.',
+    bodyExamples: ['Ana', 'Estefanía Lara', 'vacaciones'],
+    variables: ['employeeFirstName', 'requesterName', 'requestType'],
+    buttons: [route('Gestionar solicitudes', 'employee/', 'manage-requests')],
+    buttonSources: ['route'],
+  },
+
   // ─── Capacitaciones ────────────────────────────────────────
   {
     name: 'ms_capacitacion_nueva', group: 'Capacitaciones', category: 'UTILITY',

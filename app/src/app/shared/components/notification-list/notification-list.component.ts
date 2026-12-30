@@ -9,10 +9,10 @@ import { InfiniteScrollCustomEvent } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
     notificationsOffOutline, checkmarkCircleOutline, alertCircleOutline,
-    informationCircleOutline, documentTextOutline
+    informationCircleOutline, documentTextOutline, fileTrayFullOutline
 } from 'ionicons/icons';
 import { NotificationService } from '../../services/notification.service';
-import { Notification, NotificationStatus } from '../../models/notification.model';
+import { Notification, NotificationStatus, NotificationType } from '../../models/notification.model';
 
 @Component({
     selector: 'app-notification-list',
@@ -37,7 +37,7 @@ export class NotificationListComponent implements OnInit {
     constructor() {
         addIcons({
             notificationsOffOutline, checkmarkCircleOutline, alertCircleOutline,
-            informationCircleOutline, documentTextOutline
+            informationCircleOutline, documentTextOutline, fileTrayFullOutline
         });
     }
 
@@ -106,6 +106,11 @@ export class NotificationListComponent implements OnInit {
     navigateToRequest(notification: Notification) {
         if (notification.requestId) {
             this.markAsRead(notification);
+            // Los avisos a encargados llevan a "Gestionar Solicitudes"; los demás, a las solicitudes del empleado
+            if (notification.type === NotificationType.REQUEST_PENDING_REVIEW) {
+                this.router.navigate(['/employee/manage-requests']);
+                return;
+            }
             this.router.navigate(['/employee/requests', notification.requestId]);
         }
     }
@@ -122,6 +127,8 @@ export class NotificationListComponent implements OnInit {
         switch (type) {
             case 'REQUEST_STATUS_CHANGE':
                 return 'document-text-outline';
+            case 'REQUEST_PENDING_REVIEW':
+                return 'file-tray-full-outline';
             default:
                 return 'information-circle-outline';
         }

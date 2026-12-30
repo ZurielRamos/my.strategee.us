@@ -350,6 +350,52 @@
     ]
   },
   {
+    "name": "ms_solicitud_por_revisar",
+    "language": "es",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "HEADER",
+        "format": "IMAGE",
+        "example": {
+          "header_handle": [
+            "__SUBIR__images/ms_solicitud_por_revisar.png"
+          ]
+        }
+      },
+      {
+        "type": "BODY",
+        "text": "Hola, *{{1}}*.\n\n*{{2}}* registró una solicitud de *{{3}}* y espera tu respuesta.\n\nEntra a *Gestionar Solicitudes* para aprobarla o rechazarla.",
+        "example": {
+          "body_text": [
+            [
+              "Ana",
+              "Estefanía Lara",
+              "vacaciones"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "FOOTER",
+        "text": "My Strategee · Strategee Group"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Gestionar solicitudes",
+            "url": "https://my.strategee.us/employee/{{1}}",
+            "example": [
+              "https://my.strategee.us/employee/manage-requests"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "ms_capacitacion_nueva",
     "language": "es",
     "category": "UTILITY",

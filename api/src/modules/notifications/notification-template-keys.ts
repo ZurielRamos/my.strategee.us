@@ -28,4 +28,5 @@ export const NOTIFICATION_TEMPLATE_KEYS: Array<{ key: string; label: string }> =
     { key: `${NotificationType.REQUEST_STATUS_CHANGE}:APPROVED`, label: 'Solicitud aprobada' },
     { key: `${NotificationType.REQUEST_STATUS_CHANGE}:REJECTED`, label: 'Solicitud rechazada' },
     { key: `${NotificationType.REQUEST_STATUS_CHANGE}:CANCELLED`, label: 'Solicitud cancelada' },
+    { key: NotificationType.REQUEST_PENDING_REVIEW, label: 'Solicitud nueva por revisar (encargados de área)' },
 ];

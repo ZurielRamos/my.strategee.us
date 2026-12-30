@@ -17,6 +17,12 @@
                 <span class="value">{{ area.description }}</span>
             </div>
             }
+            @if (area.managers?.length) {
+            <div class="info-row">
+                <span class="label">Encargados:</span>
+                <span class="value">{{ managerNames }}</span>
+            </div>
+            }
         </div>
     </ion-card-content>
 </ion-card>

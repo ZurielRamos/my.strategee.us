@@ -4,8 +4,8 @@
     <div class="admin-container">
         <!-- Page Title -->
         <app-page-title 
-            title="Gestión de Solicitudes" 
-            subtitle="Administra las solicitudes de todos los empleados">
+            [title]="pageTitle" 
+            [subtitle]="pageSubtitle">
         </app-page-title>
 
         <!-- Filters & Search -->
@@ -118,7 +118,7 @@
                                     @if (request.type === 'GIFTED_DAY_USAGE' && request.details?.days) {
                                         <div class="duration-badge days-badge">
                                             <ion-icon name="gift-outline"></ion-icon>
-                                            <span>{{ request.details.days }} días</span>
+                                            <span>{{ request.details.days === 0.5 ? 'Medio día' : request.details.days + ' días' }}</span>
                                         </div>
                                     }
                                     <ion-badge [color]="getStatusColor(request.status)" class="status-badge">
@@ -449,7 +449,7 @@
                                         @if (request.details.days) {
                                             <div class="vacation-days-info">
                                                 <ion-icon name="gift-outline"></ion-icon>
-                                                <span>{{ request.details.days }} días hábiles</span>
+                                                <span>{{ request.details.days === 0.5 ? 'Medio día (0.5)' : request.details.days + ' días hábiles' }}</span>
                                             </div>
                                         }
                                         @if (request.details.reason) {
@@ -490,6 +490,13 @@
                                     <div class="comment-compact">
                                         <ion-icon name="chatbox"></ion-icon>
                                         <span>{{ request.reviewerComment }}</span>
+                                    </div>
+                                }
+                                <!-- Quién revisó -->
+                                @if (request.reviewerName && (request.status === 'APPROVED' || request.status === 'REJECTED')) {
+                                    <div class="comment-compact">
+                                        <ion-icon name="person-outline"></ion-icon>
+                                        <span>{{ request.status === 'APPROVED' ? 'Aprobada' : 'Rechazada' }} por {{ request.reviewerName }}@if (request.reviewedAt) { · {{ formatDate(request.reviewedAt) }}}</span>
                                     </div>
                                 }
                             </div>

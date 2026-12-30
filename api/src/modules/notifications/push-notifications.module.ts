@@ -6,8 +6,6 @@ import { Employee } from '@modules/core/employees/entities/employee.entity';
 import { EmployeeSettings } from '@modules/core/employees/entities/employee-settings.entity';
 import { DeviceTokenService } from './device-token.service';
 import { PushNotificationService } from './push-notification.service';
-import { NotificationCreatedListener } from './listeners/notification-created.listener';
-import { SmarterModule } from '@modules/infrastructure/smarter/smarter.module';
 import { TokenCleanupScheduler } from './schedulers/token-cleanup.scheduler';
 import { PushSettingsController } from './push-settings.controller';
 
@@ -27,14 +25,12 @@ import { PushSettingsController } from './push-settings.controller';
  */
 @Module({
     imports: [
-        SmarterModule,
         TypeOrmModule.forFeature([DeviceToken, Notification, Employee, EmployeeSettings]),
     ],
     controllers: [PushSettingsController],
     providers: [
         DeviceTokenService,
         PushNotificationService,
-        NotificationCreatedListener,
         TokenCleanupScheduler,
     ],
     exports: [PushNotificationService, DeviceTokenService],

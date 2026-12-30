@@ -183,6 +183,27 @@ _My Strategee · Strategee Group_
 
 **Clave en Ajustes:** `REQUEST_STATUS_CHANGE:CANCELLED`
 
+### `ms_solicitud_por_revisar` · UTILITY
+
+Un empleado del área registra una solicitud: aviso al encargado del área (no aplica a documentos ni a acumulación de compensados).
+
+![ms_solicitud_por_revisar](images/ms_solicitud_por_revisar.png)
+
+```text
+Hola, *{{1}}*.
+
+*{{2}}* registró una solicitud de *{{3}}* y espera tu respuesta.
+
+Entra a *Gestionar Solicitudes* para aprobarla o rechazarla.
+```
+_My Strategee · Strategee Group_
+
+**Variables:** {{1}} = "Ana" (nombre del empleado) · {{2}} = "Estefanía Lara" (nombre de quien hizo la solicitud) · {{3}} = "vacaciones" (tipo de solicitud)
+
+**Botones:** [Gestionar solicitudes] → `https://my.strategee.us/employee/{{1}}`
+
+**Clave en Ajustes:** `REQUEST_PENDING_REVIEW`
+
 
 ## Capacitaciones
 

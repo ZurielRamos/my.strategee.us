@@ -5,6 +5,7 @@ import { RequestsService } from "./requests.service";
 import { RequestsController } from "./requests.controller";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { Request } from "./entities/request.entity";
+import { Employee } from "@modules/core/employees/entities/employee.entity";
 import { Module, forwardRef } from "@nestjs/common";
 import { BenefitStrategy } from "./strategies/benefit.strategy";
 import { HttpModule } from "@nestjs/axios";
@@ -24,10 +25,11 @@ import { CompensatedTimeModule } from "../compensated-time/compensated-time.modu
 import { EnergyzeDaysModule } from "../energyze-days/energyze-days.module";
 import { GiftedDaysModule } from "../gifted-days/gifted-days.module";
 import { SystemSettingsModule } from "@modules/system/system-settings/system-settings.module";
+import { DepartmentsModule } from "@modules/organization/departments/departments.module";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Request]),
+    TypeOrmModule.forFeature([Request, Employee]),
     forwardRef(() => VacationsModule),
     forwardRef(() => CompensatedTimeModule),
     forwardRef(() => EnergyzeDaysModule),
@@ -35,7 +37,8 @@ import { SystemSettingsModule } from "@modules/system/system-settings/system-set
     HttpModule,
     EmployeesModule,
     BenefitsModule,
-    SystemSettingsModule
+    SystemSettingsModule,
+    DepartmentsModule
   ],
   controllers: [RequestsController],
   providers: [

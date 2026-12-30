@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsArray, IsUUID } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateDepartmentDto {
@@ -16,4 +16,13 @@ export class CreateDepartmentDto {
     @IsString()
     @IsOptional()
     description?: string;
+
+    @ApiPropertyOptional({
+        description: 'IDs de los empleados encargados del área. Pueden ver y aprobar o rechazar las solicitudes de los empleados del área. Si se omite en una actualización, no cambia.',
+        type: [String],
+    })
+    @IsOptional()
+    @IsArray()
+    @IsUUID('all', { each: true })
+    managerIds?: string[];
 }

@@ -12,6 +12,8 @@ import { PushNotificationService } from './push-notification.service';
 import { NotificationsController } from './notifications.controller';
 import { PushSettingsController } from './push-settings.controller';
 import { RequestStatusListener } from './listeners/request-status.listener';
+import { RequestCreatedListener } from './listeners/request-created.listener';
+import { DepartmentsModule } from '@modules/organization/departments/departments.module';
 import { NotificationCreatedListener } from './listeners/notification-created.listener';
 import { NotificationsCleanupScheduler } from './schedulers/notifications-cleanup.scheduler';
 import { TokenCleanupScheduler } from './schedulers/token-cleanup.scheduler';
@@ -19,6 +21,7 @@ import { TokenCleanupScheduler } from './schedulers/token-cleanup.scheduler';
 @Module({
     imports: [
         SmarterModule,
+        DepartmentsModule,
         TypeOrmModule.forFeature([Notification, DeviceToken, Request, Employee, EmployeeSettings]),
     ],
     providers: [
@@ -26,6 +29,7 @@ import { TokenCleanupScheduler } from './schedulers/token-cleanup.scheduler';
         DeviceTokenService,
         PushNotificationService,
         RequestStatusListener,
+        RequestCreatedListener,
         NotificationCreatedListener,
         NotificationsCleanupScheduler,
         TokenCleanupScheduler,

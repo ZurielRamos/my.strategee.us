@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { IsBoolean, IsDateString, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 export class GiftedDayUsageDetailsDto {
     @ApiProperty({ description: 'Fecha de inicio del disfrute (YYYY-MM-DD)' })
@@ -10,10 +10,15 @@ export class GiftedDayUsageDetailsDto {
     @IsDateString()
     endDate: string;
 
-    @ApiProperty({ description: 'Cantidad de días a disfrutar', example: 1 })
+    @ApiProperty({ description: 'Cantidad de días a disfrutar (0.5 para medio día)', example: 1 })
     @IsNumber()
-    @Min(1)
+    @Min(0.5)
     days: number;
+
+    @ApiProperty({ description: 'Medio día: solo con un único día (startDate = endDate); descuenta 0.5', required: false })
+    @IsOptional()
+    @IsBoolean()
+    halfDay?: boolean;
 
     @ApiProperty({ description: 'Razón del disfrute', example: 'Descanso personal' })
     @IsString()

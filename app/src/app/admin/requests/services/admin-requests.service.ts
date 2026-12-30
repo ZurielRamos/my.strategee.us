@@ -30,6 +30,9 @@ export interface AdminRequest {
     status: string;
     details: any;
     reviewerComment?: string;
+    /** Quién aprobó o rechazó, y cuándo (vacío si aún no se revisó) */
+    reviewerName?: string | null;
+    reviewedAt?: string | null;
     employeeId: string;
     employee?: RequestEmployee;
     createdAt: string;
@@ -58,7 +61,11 @@ export class AdminRequestsService {
 
     constructor(private http: HttpClient) { }
 
-    getAllRequests(filters?: AdminRequestFilters): Observable<PaginatedAdminRequests> {
+    /**
+     * Solicitudes para revisar. Con `managed` trae las de los empleados de las áreas que el usuario
+     * gestiona (encargado de área); si no, todas (administrador).
+     */
+    getAllRequests(filters?: AdminRequestFilters, managed = false): Observable<PaginatedAdminRequests> {
         let params = new HttpParams();
         
         if (filters) {
@@ -73,7 +80,7 @@ export class AdminRequestsService {
             if (filters.order) params = params.set('order', filters.order);
         }
 
-        return this.http.get<PaginatedAdminRequests>(`${this.apiUrl}/admin`, { params });
+        return this.http.get<PaginatedAdminRequests>(`${this.apiUrl}/${managed ? 'managed' : 'admin'}`, { params });
     }
 
     approveRequest(requestId: number, data: ProcessRequestDto): Observable<AdminRequest> {

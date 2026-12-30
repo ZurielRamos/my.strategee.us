@@ -10,7 +10,7 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
-    addOutline, calendarOutline, documentTextOutline, closeCircleOutline,
+    addOutline, calendarOutline, documentTextOutline, closeCircleOutline, personOutline,
     timeOutline, arrowForwardOutline, chatboxOutline, arrowForward,
     airplane, documentText, gift, cafe, time, medical, fitness, calendar, closeCircle, chatbox, documentAttachOutline,
     cloudUploadOutline, informationCircleOutline, eyeOutline, walletOutline,
@@ -75,7 +75,7 @@ export class RequestsPage implements OnInit {
         private systemSettingsService: SystemSettingsService
     ) {
         addIcons({
-            addOutline, calendarOutline, documentTextOutline, closeCircleOutline,
+            addOutline, calendarOutline, documentTextOutline, closeCircleOutline, personOutline,
             timeOutline, arrowForwardOutline, chatboxOutline, arrowForward,
             airplane, documentText, gift, cafe, time, medical, fitness, calendar, closeCircle, chatbox, documentAttachOutline,
             cloudUploadOutline, informationCircleOutline, eyeOutline, walletOutline,

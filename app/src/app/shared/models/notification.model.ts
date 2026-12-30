@@ -1,5 +1,7 @@
 export enum NotificationType {
     REQUEST_STATUS_CHANGE = 'REQUEST_STATUS_CHANGE',
+    /** Un empleado del área registró una solicitud: el encargado puede revisarla */
+    REQUEST_PENDING_REVIEW = 'REQUEST_PENDING_REVIEW',
 }
 
 export enum NotificationStatus {

@@ -33,6 +33,18 @@
             placeholder="Ej: Área encargada de la gestión del talento humano"
             [rows]="3">
         </app-textarea-input>
+
+        <!-- Encargados del área -->
+        <h4 class="section-title">Encargados</h4>
+        <div class="managers-field">
+            <p class="managers-help">
+                Los encargados pueden ver y aprobar o rechazar las solicitudes de los demás empleados del área.
+            </p>
+            <app-employee-autocomplete
+                formControlName="managerIds"
+                [initialEmployees]="initialManagers">
+            </app-employee-autocomplete>
+        </div>
     </form>
     
 </app-base-modal>

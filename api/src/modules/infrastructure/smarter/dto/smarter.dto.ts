@@ -1,7 +1,7 @@
 import { IsArray, IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, IsUrl, Length, Matches } from 'class-validator';
 
 /** Valores con los que se puede llenar una variable de la plantilla. */
-export const TEMPLATE_VARIABLE_SOURCES = ['employeeFirstName', 'employeeFullName', 'title', 'message', 'requestType', 'reviewerComment'] as const;
+export const TEMPLATE_VARIABLE_SOURCES = ['employeeFirstName', 'employeeFullName', 'title', 'message', 'requestType', 'reviewerComment', 'requesterName'] as const;
 export type TemplateVariableSource = (typeof TEMPLATE_VARIABLE_SOURCES)[number];
 
 /**

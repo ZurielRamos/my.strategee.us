@@ -8,6 +8,7 @@ import { AccessTokenGuard } from '../../iam/authentication/guards/access-token.g
 import { RolesGuard } from '../../iam/authorization/guards/roles.guard';
 import { Roles } from '../../iam/authorization/decorators/roles.decorator';
 import { Role } from '../../iam/authorization/enums/role.enum';
+import { ActiveUser } from '../../iam/authorization/decorators/active-user.decorator';
 
 @ApiTags('Departments')
 @ApiBearerAuth()
@@ -30,6 +31,14 @@ export class DepartmentsController {
     @ApiResponse({ status: 200, description: 'Lista de departamentos', type: [Department] })
     findAll() {
         return this.departmentsService.findAll();
+    }
+
+    @Get('managed-by-me')
+    @Roles(Role.ADMIN, Role.HR_MANAGER, Role.EMPLOYEE)
+    @ApiOperation({ summary: 'Áreas de las que soy encargado (vacío si no lo soy)' })
+    async managedByMe(@ActiveUser('employeeId') employeeId: string | null) {
+        const departments = await this.departmentsService.findManagedBy(employeeId);
+        return departments.map(({ id, name }) => ({ id, name }));
     }
 
     @Get(':id')

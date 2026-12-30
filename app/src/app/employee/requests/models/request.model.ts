@@ -40,6 +40,9 @@ export interface Request {
     status: RequestStatus;
     details: any;
     reviewerComment?: string;
+    /** Quién aprobó o rechazó, y cuándo (vacío si aún no se revisó) */
+    reviewerName?: string | null;
+    reviewedAt?: string | null;
     employeeId: string;
     createdAt: string;
     updatedAt: string;

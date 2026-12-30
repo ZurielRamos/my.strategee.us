@@ -19,6 +19,7 @@ export interface NotificationCreatedEvent {
 /** Ruta de la app (relativa a /employee/) a la que lleva el botón de cada tipo de notificación. */
 const NOTIFICATION_ROUTES: Record<string, string> = {
     [NotificationType.REQUEST_STATUS_CHANGE]: 'requests',
+    [NotificationType.REQUEST_PENDING_REVIEW]: 'manage-requests',
 };
 
 @Injectable()
@@ -133,6 +134,7 @@ export class NotificationCreatedListener {
                 title: this.getNotificationTitle(notification),
                 message: notification.message,
                 requestType: REQUEST_TYPE_LABELS[notification.metadata?.requestType as keyof typeof REQUEST_TYPE_LABELS] ?? 'solicitud',
+                requesterName: (notification.metadata?.requesterName as string) || 'Un compañero',
                 // WhatsApp rechaza variables vacías
                 reviewerComment: (notification.metadata?.reviewerComment as string)?.trim() || 'Sin comentarios',
             };
@@ -161,6 +163,8 @@ export class NotificationCreatedListener {
         switch (notification.type) {
             case NotificationType.REQUEST_STATUS_CHANGE:
                 return 'Actualización de Solicitud';
+            case NotificationType.REQUEST_PENDING_REVIEW:
+                return 'Solicitud por revisar';
             default:
                 return 'Nueva Notificación';
         }

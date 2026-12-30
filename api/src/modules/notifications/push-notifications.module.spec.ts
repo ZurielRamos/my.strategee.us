@@ -67,10 +67,11 @@ describe('PushNotificationsModule', () => {
         expect(service).toBeInstanceOf(PushNotificationService);
     });
 
-    it('should have NotificationCreatedListener provider', () => {
-        const listener = module.get<NotificationCreatedListener>(NotificationCreatedListener);
-        expect(listener).toBeDefined();
-        expect(listener).toBeInstanceOf(NotificationCreatedListener);
+    it('does not register NotificationCreatedListener (it lives only in NotificationsModule)', () => {
+        // Registrado en los dos módulos, cada evento 'notification.created' se procesaba dos veces:
+        // push, correo y WhatsApp salían duplicados.
+        const providers: unknown[] = Reflect.getMetadata('providers', PushNotificationsModule) ?? [];
+        expect(providers).not.toContain(NotificationCreatedListener);
     });
 
     it('should have TokenCleanupScheduler provider', () => {

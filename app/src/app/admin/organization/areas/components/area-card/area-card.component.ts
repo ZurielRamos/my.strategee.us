@@ -25,6 +25,10 @@ import { Area } from '../../models/area.model';
 })
 export class AreaCardComponent {
     @Input() area!: Area;
+
+    get managerNames(): string {
+        return (this.area.managers ?? []).map(m => `${m.firstName} ${m.lastName}`).join(', ');
+    }
     @Output() cardClick = new EventEmitter<Area>();
 
     constructor() {

@@ -35,7 +35,8 @@ const VARIABLE_LABELS: Record<string, string> = {
     title: 'Título de la notificación',
     message: 'Mensaje de la notificación',
     requestType: 'Tipo de solicitud (ej. vacaciones)',
-    reviewerComment: 'Comentario de quien revisó la solicitud'
+    reviewerComment: 'Comentario de quien revisó la solicitud',
+    requesterName: 'Nombre de quien hizo la solicitud (avisos a encargados)'
 };
 
 @Component({

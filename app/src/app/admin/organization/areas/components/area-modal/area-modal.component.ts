@@ -5,6 +5,7 @@ import { ModalController } from '@ionic/angular/standalone';
 import { BaseModalComponent } from '../../../../../shared/components/base-modal/base-modal.component';
 import { TextInputComponent } from '../../../../../shared/components/text-input/text-input.component';
 import { TextareaInputComponent } from '../../../../../shared/components/textarea-input/textarea-input.component';
+import { EmployeeAutocompleteComponent } from '../../../../../shared/components/employee-autocomplete/employee-autocomplete.component';
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { Area } from '../../models/area.model';
 import { AreasService } from '../../services/areas.service';
@@ -20,7 +21,8 @@ import { AreasService } from '../../services/areas.service';
         ReactiveFormsModule,
         BaseModalComponent,
         TextInputComponent,
-        TextareaInputComponent
+        TextareaInputComponent,
+        EmployeeAutocompleteComponent
     ]
 })
 export class AreaModalComponent implements OnInit {
@@ -29,6 +31,11 @@ export class AreaModalComponent implements OnInit {
 
     areaForm!: FormGroup;
     isSubmitting = false;
+
+    /** Encargados actuales, para mostrarlos como chips al abrir el modal */
+    get initialManagers() {
+        return this.area?.managers ?? [];
+    }
 
     constructor(
         private fb: FormBuilder,
@@ -45,7 +52,8 @@ export class AreaModalComponent implements OnInit {
         this.areaForm = this.fb.group({
             name: [this.area?.name || '', [Validators.required]],
             costCenterCode: [this.area?.costCenterCode || ''],
-            description: [this.area?.description || '']
+            description: [this.area?.description || ''],
+            managerIds: [(this.area?.managers ?? []).map(m => m.id)]
         });
     }
 

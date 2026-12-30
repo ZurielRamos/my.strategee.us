@@ -11,6 +11,7 @@ import { DateInputComponent, DateValue } from '../../../../shared/components/dat
 import { BaseModalComponent } from '../../../../shared/components/base-modal/base-modal.component';
 import { AlertBoxComponent } from '../../../../shared/components/alert-box/alert-box.component';
 import { ToastService } from '../../../../shared/services/toast.service';
+import { toDateOnlyString } from '../../../../shared/helpers/date.helper';
 
 @Component({
     selector: 'app-request-gifted-day-usage-modal',
@@ -32,6 +33,8 @@ export class RequestGiftedDayUsageModalComponent implements OnInit {
     isSubmitting = false;
     errorMessage = '';
     totalBusinessDays = 0;
+    /** Solo con un único día: día completo o medio día (descuenta 0.5) */
+    isHalfDay = false;
     minDate: Date;
     maxDate: Date;
 
@@ -55,6 +58,21 @@ export class RequestGiftedDayUsageModalComponent implements OnInit {
             dateRange: [null, Validators.required],
             reason: ['', [Validators.required, Validators.minLength(5)]]
         });
+    }
+
+    /** El medio día solo se ofrece cuando el período es un único día */
+    get isSingleDay(): boolean {
+        return this.totalBusinessDays === 1;
+    }
+
+    /** Días que se descontarán: 0.5 si es medio día, si no los días hábiles del período */
+    get requestedDays(): number {
+        return this.isSingleDay && this.isHalfDay ? 0.5 : this.totalBusinessDays;
+    }
+
+    setHalfDay(half: boolean) {
+        this.isHalfDay = half;
+        this.validateRange();
     }
 
     onDismiss() {
@@ -86,8 +104,8 @@ export class RequestGiftedDayUsageModalComponent implements OnInit {
             return;
         }
 
-        if (this.totalBusinessDays > this.giftedDaysBalance.availableDays) {
-            this.errorMessage = `No tienes suficientes días disponibles. Tienes ${this.giftedDaysBalance.availableDays} días y estás solicitando ${this.totalBusinessDays} días.`;
+        if (this.requestedDays > this.giftedDaysBalance.availableDays) {
+            this.errorMessage = `No tienes suficientes días disponibles. Tienes ${this.giftedDaysBalance.availableDays} días y estás solicitando ${this.requestedDays} días.`;
             this.isSubmitting = false;
             return;
         }
@@ -95,9 +113,10 @@ export class RequestGiftedDayUsageModalComponent implements OnInit {
         const requestDto = {
             type: RequestType.GIFTED_DAY_USAGE,
             details: {
-                startDate: startDate.toISOString().split('T')[0],
-                endDate: endDate.toISOString().split('T')[0],
-                days: this.totalBusinessDays,
+                startDate: toDateOnlyString(startDate),
+                endDate: toDateOnlyString(endDate),
+                days: this.requestedDays,
+                ...(this.isSingleDay && this.isHalfDay ? { halfDay: true } : {}),
                 reason: this.requestForm.value.reason
             }
         };
@@ -125,6 +144,8 @@ export class RequestGiftedDayUsageModalComponent implements OnInit {
         const startDate = new Date(dateValue.startDate);
         const endDate = new Date(dateValue.endDate);
         this.totalBusinessDays = this.calculateBusinessDays(startDate, endDate);
+        // Si el período deja de ser un único día, vuelve a día completo
+        if (!this.isSingleDay) this.isHalfDay = false;
         this.validateRange();
     }
 
@@ -140,8 +161,8 @@ export class RequestGiftedDayUsageModalComponent implements OnInit {
 
     validateRange() {
         this.errorMessage = '';
-        if (this.totalBusinessDays > this.giftedDaysBalance.availableDays) {
-            this.errorMessage = `No tienes suficientes días disponibles. Tienes ${this.giftedDaysBalance.availableDays} días y estás solicitando ${this.totalBusinessDays} días hábiles.`;
+        if (this.requestedDays > this.giftedDaysBalance.availableDays) {
+            this.errorMessage = `No tienes suficientes días disponibles. Tienes ${this.giftedDaysBalance.availableDays} días y estás solicitando ${this.requestedDays} días.`;
         }
     }
 
