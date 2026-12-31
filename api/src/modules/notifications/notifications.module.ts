@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { SmarterModule } from '@modules/infrastructure/smarter/smarter.module';
 import { Notification } from './entities/notification.entity';
+import { User } from '@modules/iam/users/entities/user.entity';
 import { DeviceToken } from './entities/device-token.entity';
 import { Request } from '@modules/operations/requests/entities/request.entity';
 import { Employee } from '@modules/core/employees/entities/employee.entity';
@@ -22,7 +23,7 @@ import { TokenCleanupScheduler } from './schedulers/token-cleanup.scheduler';
     imports: [
         SmarterModule,
         DepartmentsModule,
-        TypeOrmModule.forFeature([Notification, DeviceToken, Request, Employee, EmployeeSettings]),
+        TypeOrmModule.forFeature([Notification, DeviceToken, Request, Employee, EmployeeSettings, User]),
     ],
     providers: [
         NotificationsService,

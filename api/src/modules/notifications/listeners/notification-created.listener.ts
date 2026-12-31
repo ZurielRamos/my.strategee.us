@@ -82,6 +82,8 @@ export class NotificationCreatedListener {
     }
 
     private async sendEmailIfEnabled(notification: Notification): Promise<void> {
+        // El aviso a encargados ya se envía por correo con su propia plantilla (RequestCreatedListener)
+        if (notification.type === NotificationType.REQUEST_PENDING_REVIEW) return;
         const [employee, settings] = await Promise.all([
             this.employeeRepository.findOne({ where: { id: notification.employeeId } }),
             this.employeeSettingsRepository.findOne({ where: { employeeId: notification.employeeId } }),

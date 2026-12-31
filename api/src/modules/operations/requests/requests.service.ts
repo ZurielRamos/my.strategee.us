@@ -162,7 +162,11 @@ export class RequestsService {
             queryBuilder
                 .andWhere('employee.departmentId IN (:...departmentIds)', { departmentIds: scope.departmentIds })
                 .andWhere('request.employeeId != :self', { self: scope.excludeEmployeeId })
-                .andWhere('request.type NOT IN (:...excludedTypes)', { excludedTypes: MANAGER_EXCLUDED_TYPES });
+                .andWhere('request.type NOT IN (:...excludedTypes)', { excludedTypes: MANAGER_EXCLUDED_TYPES })
+                // Las solicitudes de un encargado de su propia área solo las aprueba un administrador
+                .andWhere(
+                    'NOT EXISTS (SELECT 1 FROM department_managers dm WHERE dm.employee_id = request.employee_id AND dm.department_id = employee.department_id)',
+                );
         }
 
         // 3. Aplicar Filtros Dinámicos
@@ -325,7 +329,8 @@ export class RequestsService {
 
     /**
      * Un administrador revisa cualquier solicitud. Cualquier otro solo puede revisar la de un empleado
-     * de un área de la que es encargado, nunca la suya y nunca de un tipo que los encargados no gestionan.
+     * de un área de la que es encargado, nunca la suya, nunca la de otro encargado de esa área y nunca
+     * de un tipo que los encargados no gestionan.
      * Sin `reviewer` (llamadas internas) no se restringe.
      */
     private async assertCanReview(request: Request, reviewer?: RequestReviewer): Promise<void> {
@@ -333,8 +338,13 @@ export class RequestsService {
         const denied = new ForbiddenException('No tienes permiso para gestionar esta solicitud.');
         if (!reviewer.employeeId || request.employeeId === reviewer.employeeId) throw denied;
         if (MANAGER_EXCLUDED_TYPES.includes(request.type)) throw denied;
-        const isManager = await this.departmentsService.isManagerOf(reviewer.employeeId, request.employee?.departmentId);
+        const departmentId = request.employee?.departmentId;
+        const isManager = await this.departmentsService.isManagerOf(reviewer.employeeId, departmentId);
         if (!isManager) throw denied;
+        // Si quien pide también es encargado de su área, solo un administrador la puede aprobar o rechazar
+        if (await this.departmentsService.isManagerOf(request.employeeId, departmentId)) {
+            throw new ForbiddenException('Las solicitudes de los encargados de área solo las puede gestionar un administrador.');
+        }
     }
 
     // ---------------------------------------------------------

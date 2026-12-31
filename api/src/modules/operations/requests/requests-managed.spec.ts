@@ -12,7 +12,8 @@ const makeRequest = (over: any = {}) => ({
     employeeId: 'worker', employee: { id: 'worker', departmentId: DEPT_A }, ...over,
 });
 
-const setup = (request: any, managedDepartments: string[]) => {
+/** `requesterIsManager`: quien pide también es encargado de su propia área */
+const setup = (request: any, managedDepartments: string[], requesterIsManager = false) => {
     const repo: any = {
         findOne: jest.fn(async () => request),
         save: jest.fn(async (r: any) => r),
@@ -20,7 +21,8 @@ const setup = (request: any, managedDepartments: string[]) => {
     const strategy = { onApprove: jest.fn(), onReject: jest.fn() };
     const departments: any = {
         getManagedDepartmentIds: jest.fn(async () => managedDepartments),
-        isManagerOf: jest.fn(async (_emp: string, dept: string) => managedDepartments.includes(dept)),
+        isManagerOf: jest.fn(async (emp: string, dept: string) =>
+            emp === request.employeeId ? requesterIsManager : managedDepartments.includes(dept)),
     };
     const events: any = { emit: jest.fn() };
     const employees: any = {
@@ -72,6 +74,17 @@ describe('RequestsService: encargados de área', () => {
         const { service } = setup(own, [DEPT_A]);
         await expect(service.approve(1, {}, manager('boss'))).rejects.toBeInstanceOf(ForbiddenException);
         await expect(service.reject(1, {}, manager('boss'))).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('la solicitud de otro encargado de la misma área solo la gestiona un administrador', async () => {
+        const fromManager = makeRequest({ employeeId: 'boss2', employee: { id: 'boss2', departmentId: DEPT_A } });
+        const { service, strategy, repo } = setup(fromManager, [DEPT_A], true);
+        await expect(service.approve(1, {}, manager())).rejects.toThrow('solo las puede gestionar un administrador');
+        await expect(service.reject(1, {}, manager())).rejects.toThrow('solo las puede gestionar un administrador');
+        expect(strategy.onApprove).not.toHaveBeenCalled();
+        expect(repo.save).not.toHaveBeenCalled();
+        const { service: adminService } = setup(makeRequest({ employeeId: 'boss2', employee: { id: 'boss2', departmentId: DEPT_A } }), [], true);
+        await expect(adminService.approve(1, {}, admin)).resolves.toMatchObject({ status: RequestStatus.APPROVED });
     });
 
     it('un encargado no gestiona solicitudes de documento', async () => {
@@ -194,6 +207,7 @@ describe('RequestsService.findAllManaged', () => {
         const find = (needle: string) => calls.find(([c]) => c.includes(needle));
         expect(find('employee.departmentId IN')?.[1]).toEqual({ departmentIds: [DEPT_A, DEPT_B] });
         expect(find('request.employeeId != :self')?.[1]).toEqual({ self: 'boss' });
+        expect(find('NOT EXISTS (SELECT 1 FROM department_managers')).toBeDefined();
         expect(find('request.type NOT IN')?.[1]).toEqual({ excludedTypes: [RequestType.DOCUMENT, RequestType.COMPENSATED_TIME_ACCUMULATION] });
     });
 });

@@ -9,6 +9,23 @@ interface UserVariables {
     temporaryPassword?: string;
 }
 
+/** Nombres legibles de los tipos de solicitud, para los correos */
+const REQUEST_TYPE_NAMES: Record<string, string> = {
+    VACATION: 'Vacaciones',
+    DOCUMENT: 'Documento',
+    MEETING: 'Reunión con RRHH',
+    BENEFIT: 'Beneficio',
+    BIRTHDAY: 'Cumpleaños',
+    ORDINARY_PERMISSION: 'Permiso Ordinario',
+    SICK_LEAVE: 'Incapacidad Médica',
+    MEDICAL_APPOINTMENT: 'Cita Médica',
+    COMPENSATED_TIME_ACCUMULATION: 'Acumulación de Tiempo Compensado',
+    COMPENSATED_TIME_USAGE: 'Uso de Tiempo Compensado',
+    ENERGYZE_DAY_ACCUMULATION: 'Acumulación de Día Energyze',
+    ENERGYZE_DAY_USAGE: 'Uso de Día Energyze',
+    GIFTED_DAY_USAGE: 'Días Obsequiados',
+};
+
 @Injectable()
 export class MailService {
     constructor(private mailerService: MailerService) { }
@@ -155,6 +172,69 @@ export class MailService {
     }
 
     /**
+     * Avisa por correo a quien debe revisar una solicitud nueva (administrador o encargado del área).
+     */
+    async sendNewRequestForReview(params: {
+        recipient: string;
+        recipientName: string;
+        requesterName: string;
+        requestType: string;
+        requestId: number;
+        areaName?: string | null;
+        createdAt?: Date | string | null;
+        details?: Record<string, any>;
+        /** Ruta de la app (sin dominio) donde se revisa: /admin/requests o /employee/manage-requests */
+        actionPath: string;
+        /** Texto opcional: por qué esta solicitud solo la puede aprobar un administrador */
+        adminOnlyReason?: string | null;
+    }): Promise<void> {
+        const baseUrl = (process.env.FRONTEND_URL || process.env.APP_URL || '').replace(/\/+$/, '');
+        const requestType = REQUEST_TYPE_NAMES[params.requestType] || params.requestType;
+        await this.mailerService.sendMail({
+            to: params.recipient,
+            subject: `Nueva solicitud de ${requestType} - ${params.requesterName}`,
+            template: EmailTemplates.REQUEST_PENDING_REVIEW,
+            context: {
+                title: 'Nueva solicitud por revisar',
+                recipientName: params.recipientName,
+                requesterName: params.requesterName,
+                requestType,
+                requestId: params.requestId,
+                areaName: params.areaName || null,
+                createdAt: params.createdAt
+                    ? new Date(params.createdAt).toLocaleDateString('es-CO', {
+                        timeZone: 'America/Bogota', year: 'numeric', month: 'long', day: 'numeric',
+                    })
+                    : null,
+                details: params.details ? this.formatDetails(this.reviewableDetails(params.details)) : [],
+                actionUrl: `${baseUrl}${params.actionPath}`,
+                actionLabel: 'Revisar solicitud',
+                adminOnlyReason: params.adminOnlyReason || null,
+            },
+        });
+    }
+
+    /** Quita los datos internos que no le sirven a quien revisa (cálculos, horas en ISO, adjuntos). */
+    private reviewableDetails(details: Record<string, any>): Record<string, any> {
+        const hidden = new Set(['balanceAfter', 'halfDay', 'exitDateTime', 'returnDateTime', 'attachmentUrl', 'documentUrl', 'hoursPerDay']);
+        const result: Record<string, any> = {};
+        for (const [key, value] of Object.entries(details)) {
+            if (hidden.has(key)) continue;
+            if (typeof value === 'boolean') {
+                result[key] = value ? 'Sí' : 'No';
+            } else if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                // Fecha sin hora: DD/MM/YYYY, sin pasar por Date (no se corre de día por la zona horaria)
+                const [y, m, d] = value.split('-');
+                result[key] = `${d}/${m}/${y}`;
+            } else {
+                result[key] = value;
+            }
+        }
+        if (details.halfDay) result.days = 'Medio día (0.5)';
+        return result;
+    }
+
+    /**
      * Convierte el objeto details de una solicitud en pares clave-valor legibles
      */
     private formatDetails(details: Record<string, any>): Array<{ label: string; value: string }> {
@@ -179,6 +259,15 @@ export class MailService {
             accumulatedDays: 'Días acumulados',
             usedDays: 'Días utilizados',
             notes: 'Notas',
+            amount: 'Cantidad',
+            exitTime: 'Hora de salida',
+            returnTime: 'Hora de regreso',
+            durationHours: 'Duración (horas)',
+            makeupProposal: 'Propuesta de reposición',
+            isUpToDate: 'Al día con sus compromisos',
+            addressedTo: 'Dirigido a',
+            shift: 'Jornada',
+            comments: 'Comentarios',
         };
 
         return Object.entries(details)
