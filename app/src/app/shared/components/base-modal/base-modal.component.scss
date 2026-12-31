@@ -152,3 +152,45 @@ ion-footer {
         }
     }
 }
+
+// ─── Campos que faltan ──────────────────────────────────────────────
+// Solo después de pulsar el botón con el formulario incompleto (no apenas se abre el modal).
+// Se apaga sola en cada campo cuando se completa (Angular le quita ng-invalid).
+$missing: var(--ion-color-danger, #eb445a);
+
+:host(.submit-attempted) ::ng-deep {
+    // Componentes compartidos (app-text-input, app-date-input, app-time-input, app-form-select,
+    // app-textarea-input) y ion-input/ion-select sueltos dentro de un ion-item
+    [formcontrolname].ng-invalid.ng-touched ion-item,
+    ion-item:has(> [formcontrolname].ng-invalid.ng-touched) {
+        box-shadow: 0 0 0 2px $missing !important;
+        border-radius: 12px;
+    }
+
+    // Campos nativos y componentes sin ion-item
+    textarea[formcontrolname].ng-invalid.ng-touched,
+    input[formcontrolname].ng-invalid.ng-touched,
+    select[formcontrolname].ng-invalid.ng-touched,
+    [formcontrolname].ng-invalid.ng-touched .input-container,
+    [formcontrolname].ng-invalid.ng-touched .phone-field,
+    [formcontrolname].ng-invalid.ng-touched .simple-date-input,
+    [formcontrolname].ng-invalid.ng-touched .shift-selector {
+        border-color: $missing !important;
+        box-shadow: 0 0 0 2px $missing !important;
+    }
+
+    ion-checkbox[formcontrolname].ng-invalid.ng-touched {
+        --border-color: #{$missing};
+        --border-width: 2px;
+    }
+}
+
+// Resaltado breve del campo al que se lleva al usuario
+::ng-deep .field-attention {
+    animation: field-attention-pulse 0.5s ease-in-out 3;
+}
+
+@keyframes field-attention-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+}

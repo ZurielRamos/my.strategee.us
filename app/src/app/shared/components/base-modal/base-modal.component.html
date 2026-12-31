@@ -27,7 +27,7 @@
                 </ion-button>
                 <ion-button 
                     (click)="confirm()" 
-                    [disabled]="confirmDisabled || loading"
+                    [disabled]="buttonDisabled"
                     class="primary-button">
                     {{ loading ? 'Cargando...' : confirmText }}
                 </ion-button>
