@@ -34,6 +34,7 @@
             <div class="day-portion" role="radiogroup" aria-label="Duración del día">
                 <button type="button" class="portion-option" role="radio"
                     [class.selected]="!isHalfDay" [attr.aria-checked]="!isHalfDay"
+                    [disabled]="onlyHalfDayLeft"
                     (click)="setHalfDay(false)">
                     <span class="portion-title">Día completo</span>
                     <span class="portion-sub">Descuenta 1 día</span>

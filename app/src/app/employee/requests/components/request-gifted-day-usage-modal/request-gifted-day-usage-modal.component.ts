@@ -54,10 +54,23 @@ export class RequestGiftedDayUsageModalComponent implements OnInit {
     }
 
     ngOnInit() {
+        // Con solo medio día de saldo, "Medio día" ya viene elegido
+        this.isHalfDay = this.onlyHalfDayLeft;
         this.requestForm = this.fb.group({
             dateRange: [null, Validators.required],
             reason: ['', [Validators.required, Validators.minLength(5)]]
         });
+    }
+
+    /** Con menos de 2 días de saldo solo se puede pedir un único día */
+    get onlySingleDayAllowed(): boolean {
+        return (this.giftedDaysBalance?.availableDays ?? 0) < 2;
+    }
+
+    /** Saldo de medio día: solo alcanza para un único día, y como medio día */
+    get onlyHalfDayLeft(): boolean {
+        const available = this.giftedDaysBalance?.availableDays ?? 0;
+        return available >= 0.5 && available < 1;
     }
 
     /** El medio día solo se ofrece cuando el período es un único día */
@@ -146,6 +159,8 @@ export class RequestGiftedDayUsageModalComponent implements OnInit {
         this.totalBusinessDays = this.calculateBusinessDays(startDate, endDate);
         // Si el período deja de ser un único día, vuelve a día completo
         if (!this.isSingleDay) this.isHalfDay = false;
+        // Con solo medio día de saldo, un único día va siempre como medio día
+        if (this.isSingleDay && this.onlyHalfDayLeft) this.isHalfDay = true;
         this.validateRange();
     }
 
@@ -190,7 +205,11 @@ export class RequestGiftedDayUsageModalComponent implements OnInit {
         const startDate = currentSelection.start;
         const start = startDate < date ? startDate : date;
         const end = startDate < date ? date : startDate;
+        // Con menos de 2 días de saldo, el segundo clic solo puede ser el mismo día
+        if (this.onlySingleDayAllowed && date.getTime() !== startDate.getTime()) return true;
         const businessDays = this.calculateBusinessDays(start, end);
-        return businessDays > this.giftedDaysBalance.availableDays;
+        // Un único día también se puede pedir como medio día (0.5): solo se bloquea si ni eso cabe en el saldo
+        const minimumRequestable = businessDays === 1 ? 0.5 : businessDays;
+        return minimumRequestable > this.giftedDaysBalance.availableDays;
     };
 }
