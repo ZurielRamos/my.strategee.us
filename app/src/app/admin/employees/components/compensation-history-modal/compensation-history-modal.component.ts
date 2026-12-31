@@ -23,6 +23,7 @@ import { closeOutline, trashOutline, cashOutline } from 'ionicons/icons';
 import { CompensationService } from '../../services/compensation.service';
 import { Compensation, getCompensationFrequencyLabel, getCompensationStatusLabel, getCompensationConditionLabel, CompensationCondition } from '../../models/compensation.model';
 import { formatCurrency } from '../../../../shared/helpers/currency.helper';
+import { parseDateOnly } from '../../../../shared/helpers/date.helper';
 
 @Component({
     selector: 'app-compensation-history-modal',
@@ -146,7 +147,7 @@ export class CompensationHistoryModalComponent implements OnInit {
 
     formatDate(date: string | Date): string {
         if (!date) return '-';
-        return new Date(date).toLocaleDateString('es-ES', {
+        return parseDateOnly(date).toLocaleDateString('es-ES', {
             year: 'numeric',
             month: 'short',
             day: 'numeric'

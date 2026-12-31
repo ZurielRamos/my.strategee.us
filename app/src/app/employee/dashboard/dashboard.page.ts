@@ -29,6 +29,7 @@ import { Router } from '@angular/router';
 import { TutorialWidgetComponent } from '../onboarding/components/tutorial-widget/tutorial-widget.component';
 import { OnboardingGateService } from '../onboarding/onboarding-gate.service';
 import { OnboardingTourService } from '../onboarding/onboarding-tour.service';
+import { parseDateOnly } from '../../shared/helpers/date.helper';
 
 @Component({
     selector: 'app-employee-dashboard',
@@ -440,7 +441,8 @@ export class DashboardPage implements OnInit {
 
     get contractStartDateLabel(): string {
         if (!this.activeContract?.startDate) return '—';
-        return new Date(this.activeContract.startDate).toLocaleDateString('es-CO', {
+        // Fecha sin hora: se lee como fecha local (new Date() la correría un día atrás en Colombia)
+        return parseDateOnly(this.activeContract.startDate).toLocaleDateString('es-CO', {
             day: 'numeric', month: 'long', year: 'numeric'
         });
     }

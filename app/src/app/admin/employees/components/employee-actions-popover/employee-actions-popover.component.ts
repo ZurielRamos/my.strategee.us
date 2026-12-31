@@ -37,12 +37,12 @@ import { keyOutline, createOutline, giftOutline, calendarOutline, timeOutline, f
                 </ion-item>
                 }
                 
-                @if (hasServiceContract) {
+                @if (hasLaborContract || hasServiceContract) {
                 <ion-item button (click)="selectAction('grantGiftedDays')" detail="false" class="action-item">
                     <ion-icon slot="start" name="gift-outline" color="tertiary"></ion-icon>
                     <ion-label>
                         <h3>Otorgar Días Obsequiados</h3>
-                        <p>Agregar días obsequiados por servicios</p>
+                        <p>Agregar o quitar días obsequiados</p>
                     </ion-label>
                 </ion-item>
                 }

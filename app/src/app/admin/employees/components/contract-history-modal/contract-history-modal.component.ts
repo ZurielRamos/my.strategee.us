@@ -23,6 +23,7 @@ import { closeOutline, trashOutline, briefcaseOutline, checkmarkCircleOutline, p
 import { ContractsService } from '../../services/contracts.service';
 import { Contract, getContractStatusLabel, getMemorandumStatus, getMemorandumStatusLabel } from '../../models/contract.model';
 import { formatCurrency } from '../../../../shared/helpers/currency.helper';
+import { parseDateOnly } from '../../../../shared/helpers/date.helper';
 
 @Component({
     selector: 'app-contract-history-modal',
@@ -374,7 +375,7 @@ export class ContractHistoryModalComponent implements OnInit {
 
     formatDate(date: string | Date): string {
         if (!date) return '-';
-        return new Date(date).toLocaleDateString('es-ES', {
+        return parseDateOnly(date).toLocaleDateString('es-ES', {
             year: 'numeric',
             month: 'short',
             day: 'numeric'

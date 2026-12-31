@@ -29,6 +29,7 @@ import { ToastService } from '../../../../shared/services/toast.service';
 import { Inventory, InventoryFeature, Maintenance } from '../../models';
 import { InventoryFeatureModalComponent } from '../../components/inventory-feature-modal/inventory-feature-modal.component';
 import { MaintenanceModalComponent } from '../../components/maintenance-modal/maintenance-modal.component';
+import { parseDateOnly } from '../../../../shared/helpers/date.helper';
 
 @Component({
     selector: 'app-inventory-detail',
@@ -249,7 +250,7 @@ export class InventoryDetailPage implements OnInit {
 
     formatDate(date: string | null): string {
         if (!date) return 'N/A';
-        return new Date(date).toLocaleDateString('es-CO', {
+        return parseDateOnly(date).toLocaleDateString('es-CO', {
             year: 'numeric',
             month: 'short',
             day: 'numeric'

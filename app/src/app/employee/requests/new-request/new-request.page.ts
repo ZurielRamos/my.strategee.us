@@ -632,7 +632,7 @@ export class NewRequestPage implements OnInit {
         }
         if (requestType.type === 'gifted-day-usage' && this.giftedDaysBalance && !this.isLoadingGiftedDays) {
             if (!this.giftedDaysBalance.isEligible) {
-                return 'Solo para contratos de servicios';
+                return 'Requiere un contrato activo';
             }
             if (this.giftedDaysBalance.availableDays > 0) {
                 return `${this.giftedDaysBalance.availableDays} días disponibles`;
